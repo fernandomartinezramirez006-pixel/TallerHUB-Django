@@ -1,0 +1,352 @@
+% ============================================================================
+% TEMPLATE PARA LA MEMORIA TÉCNICA DEL PROYECTO FINAL
+% Asignatura: Ampliación de Bases de Datos
+% Curso 2026/2027 - Universidad Loyola Andalucía
+%
+% INSTRUCCIONES PARA EL GRUPO
+% 1. Completad los datos de la portada (grupo, integrantes, enlace del
+%    repositorio de GitHub y fecha) y el apartado A.1 del Anexo A.
+% 2. Adaptad los títulos de las subsecciones si vuestro proyecto lo requiere,
+%    pero mantened la estructura general de la memoria.
+% 3. Explicad vuestro sistema y vuestras decisiones: no incluyáis teoría general.
+% 4. Acompañad cada funcionalidad con su evidencia (capturas, consultas, pruebas).
+% 5. No eliminéis la declaración de uso de IA.
+% 6. Entregad el documento final en PDF en la fecha y por el procedimiento
+%    que indique el profesor.
+% 7. Guardad este fichero .tex y el logo_uloyola.png en la misma carpeta; las
+%    figuras propias, en una subcarpeta figuras/.
+% ============================================================================
+
+\documentclass[a4paper,12pt]{article}
+
+% ---------------------------------------------------------------------------
+% Codificación, idioma y tipografía
+% ---------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ---------------------------------------------------------------------------
+% Página y espaciado
+% ---------------------------------------------------------------------------
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.7cm,right=2.7cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.7em}
+
+% ---------------------------------------------------------------------------
+% Colores e identidad visual
+% ---------------------------------------------------------------------------
+\usepackage[table]{xcolor}
+\definecolor{LoyolaBlue}{HTML}{082B66}
+\definecolor{LoyolaCyan}{HTML}{5CC8DF}
+\definecolor{SoftBlue}{HTML}{EEF5FA}
+\definecolor{SoftGray}{HTML}{F5F6F7}
+\definecolor{TextGray}{HTML}{374151}
+
+% ---------------------------------------------------------------------------
+% Imágenes, tablas y listas
+% ---------------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+
+% ---------------------------------------------------------------------------
+% Código fuente
+% ---------------------------------------------------------------------------
+\usepackage{listings}
+\lstdefinestyle{codigo}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{SoftGray},
+  frame=single,
+  rulecolor=\color{LoyolaBlue!35},
+  numbers=left,
+  numberstyle=\tiny\color{TextGray},
+  numbersep=8pt,
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2,
+  captionpos=b,
+  keywordstyle=\color{LoyolaBlue}\bfseries,
+  commentstyle=\color{green!45!black},
+  stringstyle=\color{orange!60!black}
+}
+\lstset{style=codigo}
+\renewcommand{\lstlistingname}{Listado}
+\lstset{literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+  {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {ñ}{{\~n}}1 {Ñ}{{\~N}}1}
+
+% ---------------------------------------------------------------------------
+% Matemáticas y enlaces
+% ---------------------------------------------------------------------------
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=LoyolaBlue,
+  urlcolor=LoyolaBlue,
+  citecolor=LoyolaBlue,
+  pdftitle={Proyecto final - Memoria técnica - Ampliación de Bases de Datos},
+  pdfauthor={Grupo}
+}
+
+% ---------------------------------------------------------------------------
+% Cabecera y pie de página
+% ---------------------------------------------------------------------------
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{LoyolaBlue}{Ampliación de Bases de Datos}}
+\fancyhead[R]{\small\textcolor{TextGray}{Proyecto final $\cdot$ Curso 2026/2027}}
+\fancyfoot[L]{\small Universidad Loyola Andalucía}
+\fancyfoot[R]{\small Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{LoyolaCyan}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---------------------------------------------------------------------------
+% Estilo de secciones
+% ---------------------------------------------------------------------------
+\usepackage{titlesec}
+\usepackage[titles]{tocloft}
+\setlength{\cftsecnumwidth}{2.2em}
+\setlength{\cftsubsecnumwidth}{3.0em}
+\titleformat{\section}
+  {\Large\bfseries\color{LoyolaBlue}}
+  {\thesection.}{0.6em}{}
+\titleformat{\subsection}
+  {\large\bfseries\color{LoyolaBlue}}
+  {\thesubsection.}{0.6em}{}
+
+% ---------------------------------------------------------------------------
+% Caja de indicaciones
+% ---------------------------------------------------------------------------
+\usepackage[most]{tcolorbox}
+\newtcolorbox{indicacion}{
+  colback=SoftBlue,
+  colframe=LoyolaCyan,
+  boxrule=0.8pt,
+  arc=2mm,
+  left=3mm,right=3mm,top=2mm,bottom=2mm
+}
+
+
+% ---------------------------------------------------------------------------
+% Marcador para figuras pendientes (sustituir por \includegraphics)
+% ---------------------------------------------------------------------------
+\newcommand{\marcadorfigura}{%
+  \begin{tcolorbox}[enhanced,width=0.85\textwidth,height=4.2cm,colback=SoftBlue!45,
+    colframe=LoyolaCyan,boxrule=0.8pt,arc=2mm,borderline={0.8pt}{0pt}{LoyolaCyan,dashed},
+    frame hidden,valign=center,halign=center]
+    \small\itshape\color{TextGray}Sustituid este recuadro por la figura correspondiente.
+  \end{tcolorbox}}
+
+% ============================================================================
+% DATOS DEL PROYECTO - COMPLETAR POR EL GRUPO
+% ============================================================================
+\newcommand{\ProyectoTitulo}{TallerHub: intranet de gestión para talleres mecánicos}
+\newcommand{\Grupo}{TallerHub}
+\newcommand{\IntegranteUno}{Fernando Martínez}
+\newcommand{\IntegranteDos}{Andrés Jiménez}
+\newcommand{\IntegranteTres}{Manuel Vázquez}
+\newcommand{\IntegranteCuatro}{Nombre y apellidos del integrante 4}
+\newcommand{\Repositorio}{Código adjunto; enlace pendiente de confirmar}
+\newcommand{\FechaEntrega}{Diciembre de 2026 (fecha oficial por confirmar)}
+\newcommand{\Profesor}{Dr. Anier Soria Lorente}
+
+\begin{document}
+
+% ============================================================================
+% PORTADA
+% ============================================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+
+  \begin{center}
+    \includegraphics[width=0.72\textwidth]{logo_uloyola.png}
+
+    \vspace{1.0cm}
+
+    {\Large\bfseries\color{LoyolaBlue} Ampliación de Bases de Datos\par}
+    \vspace{0.35cm}
+    {\large Grado en Ingeniería del Software\par}
+    {\large Curso académico 2026/2027\par}
+
+    \vspace{1.2cm}
+
+    \colorbox{SoftBlue}{%
+      \parbox{0.88\textwidth}{%
+        \centering
+        \vspace{0.6cm}
+        {\LARGE\bfseries\color{LoyolaBlue}Proyecto final\par}
+        \vspace{0.35cm}
+        {\Large\bfseries\ProyectoTitulo\par}
+        \vspace{0.25cm}
+        {\large\color{TextGray}Memoria técnica\par}
+        \vspace{0.6cm}
+      }%
+    }
+
+    \vfill
+
+    % Añadid o eliminad filas de integrantes según el tamaño del grupo.
+    \begin{tabular}{>{\bfseries}p{4.5cm} p{9.6cm}}
+      Grupo: & \Grupo \\
+      Integrantes: & \IntegranteUno \\
+                   & \IntegranteDos \\
+                   & \IntegranteTres \\
+      Profesor: & \Profesor \\
+      Repositorio GitHub: & \Repositorio \\
+      Fecha de entrega: & \FechaEntrega \\
+    \end{tabular}
+
+    \vfill
+
+    {\small\color{TextGray} Universidad Loyola Andalucía}
+  \end{center}
+\end{titlepage}
+
+% ============================================================================
+% ÍNDICE
+% ============================================================================
+{\setlength{\parskip}{0.15em}\tableofcontents}
+\newpage
+
+% ============================================================================
+\section{Introducción y problema}
+TallerHub centraliza el inventario, el historial de vehículos y el consumo de material de un taller mecánico. La propuesta de octubre identificó tres problemas: stock en papel o Excel, historial disperso y falta de trazabilidad del material utilizado. Los usuarios son mecánicos, recepción y administración. La solución mantiene el enfoque original: una intranet Django con cuatro bases de datos complementarias.
+
+\section{Objetivos y alcance final}
+\begin{tabularx}{\textwidth}{p{4cm}X}
+\toprule Función & Implementación en el código entregado \\\midrule
+Acceso y roles & Contraseña y OTP de demostración; grupos y permisos de Django.\\
+Clientes y vehículos & Alta y edición mediante administración Django; historial por vehículo.\\
+Órdenes & Creación por recepción; cierre por mecánico asignado o administrador.\\
+Stock y consumo & Inventario, búsqueda, alertas de mínimo y descuento atómico; una pieza con cantidad y horas por orden.\\
+Dashboard & Actividad agregada de MongoDB, consumo y horas por mecánico desde SQL.\\
+Sugerencias & Recorrido Cypher por modelo, avería y pieza usada anteriormente.\\\bottomrule
+\end{tabularx}
+
+El alcance excluye facturación, pagos, proveedores, app móvil y diagnosis OBD. El código está preparado para pruebas locales; todavía no se dispone de resultados de ejecución integral.
+
+\section{Cambios respecto a la propuesta inicial}
+Se conserva PostgreSQL como fuente de verdad. Se añade OTP con expiración y límite de intentos para ajustarse al núcleo solicitado por el profesor. Se simplifica la reserva temporal de piezas: en lugar de reservar unidades en Redis, se comprueba y descuenta el inventario al cerrar la orden en una transacción SQL. Así se evita mantener dos versiones del stock. Se limita el cierre a una línea de material y las recomendaciones a reglas históricas, no a aprendizaje automático. La caché se aplica al inventario; el historial se consulta directamente en SQL. El código anterior no se adjuntó; esta versión se ha reconstruido a partir de la presentación inicial, por lo que debe cotejarse con el trabajo previo del grupo.
+
+\section{Arquitectura del sistema}
+\begin{center}
+\fcolorbox{LoyolaBlue}{SoftBlue}{\parbox{.86\linewidth}{\centering Navegador $\longrightarrow$ Django (vistas, formularios, ORM)\\[6pt] $\downarrow$\hspace{20mm}$\downarrow$\hspace{20mm}$\downarrow$\hspace{20mm}$\downarrow$\\ PostgreSQL\hfill Redis\hfill MongoDB\hfill Neo4j\\[5pt]\small Red interna de Docker Compose}}
+\end{center}
+PostgreSQL conserva los datos del negocio. Redis evita consultar repetidamente el inventario y guarda OTP; MongoDB registra eventos y revisiones; Neo4j permite recorrer el historial de averías y piezas. Django conecta con los cuatro mediante ORM, caché/redis-py, PyMongo y el driver oficial de Neo4j. No se introduce una API separada porque las plantillas Django son suficientes.
+
+\section{Modelo de datos}
+\begin{tabularx}{\textwidth}{p{3cm}X}
+\toprule Entidad & Campos y relaciones principales \\\midrule
+Cliente & Nombre y teléfono. Un cliente puede tener varios vehículos.\\
+Vehículo & Matrícula única, modelo, clave externa a Cliente.\\
+Pieza & Nombre único, stock y mínimo no negativos.\\
+Orden & Vehículo, mecánico (User), avería, horas, estado y fecha.\\
+Consumo & Orden, pieza y cantidad.\\\bottomrule
+\end{tabularx}
+
+La función \texttt{close\_order} utiliza \texttt{transaction.atomic} y \texttt{select\_for\_update} para bloquear orden y pieza. Valida cantidad, horas, estado y stock; descuenta unidades, registra consumo y cierra la orden. Si falla una operación, PostgreSQL revierte el conjunto. Las proyecciones externas se ejecutan tras confirmar la transacción, mediante \texttt{on\_commit}. No existe una transacción distribuida entre motores: SQL manda y el grafo se puede reconstruir.
+
+\section{Redis}
+La clave de caché lógica es \texttt{stock}; Django añade prefijo y versión. Su TTL es de 60 segundos. La primera consulta carga SQL, la segunda reutiliza Redis. Se invalida al cerrar una orden o al guardar una pieza desde administración. El panel muestra HIT/MISS y tiempo de lectura medido con \texttt{perf\_counter}. No se presupone que una medición aislada sea una mejora de rendimiento reproducible.
+
+El OTP se genera con \texttt{secrets}, se almacena como HMAC en \texttt{otp:<id>} durante 120 segundos y permite tres intentos. Un script Lua comprueba y consume el código de forma atómica. Las sesiones usan \texttt{cached\_db}, con respaldo SQL. Para la demostración se imprime el OTP en los logs; no equivale a un canal de segundo factor seguro. Si Redis no está disponible, la implementación actual puede impedir acceso y lectura de caché; la tolerancia completa a ese fallo queda fuera del prototipo.
+
+\section{MongoDB}
+Se utilizan dos colecciones: actividad y revisiones. La primera almacena usuario, acción, fecha y un objeto de detalles variable. La segunda guarda el identificador SQL de la orden, autor, nota y estado. Las fichas permiten demostrar CRUD sin alterar los datos transaccionales.
+\begin{lstlisting}[language=Python]
+mongo.revisiones.insert_one(documento)
+mongo.revisiones.find({'autor_id': usuario_id})
+mongo.revisiones.update_one(filtro, {'$set': {'estado': 'revisado'}})
+mongo.revisiones.delete_one(filtro)
+\end{lstlisting}
+El filtro de modificación y borrado incluye el autor; el formulario valida la orden, la nota y el estado. El dashboard agrupa documentos de actividad por acción con \texttt{\$group} y suma uno por documento. Los totales de material y horas se calculan en SQL, ya que son datos del negocio. Si falla el registro de un evento se registra el error en logs; no se revierte la operación principal y las métricas de actividad pueden quedar incompletas.
+
+\section{Neo4j}
+El grafo utiliza nodos Modelo, Averia y Pieza y relaciones PRESENTA y USA. Cada consumo SQL proyecta una relación USA identificada por el id del consumo; MERGE evita repetirla al reproyectar de forma secuencial. Se consulta el modelo y la avería de la orden para recuperar piezas asociadas a esa avería, ordenadas por frecuencia de relaciones. La frecuencia cuenta registros de consumo, no unidades. La relación modelo-avería es un filtro de entrada: la frecuencia de piezas se comparte entre modelos que presentan la misma avería. La recomendación es orientativa, no un diagnóstico.
+\begin{lstlisting}
+MATCH (:Modelo {nombre:$modelo})-[:PRESENTA]->
+(a:Averia {nombre:$averia})-[r:USA]->(p:Pieza)
+RETURN p.id AS id,p.nombre AS nombre,count(r) AS frecuencia
+ORDER BY frecuencia DESC,nombre LIMIT 5
+\end{lstlisting}
+Si falla Neo4j después del cierre, se conserva la operación SQL y se registra el error. El comando \texttt{reconstruir\_grafo} elimina los nodos de TallerHub en la instancia dedicada y vuelve a proyectar los consumos desde SQL. No es un mecanismo de recuperación automático ni debe ejecutarse mientras se realizan cierres concurrentes.
+
+\section{Integración y dockerización}
+Compose define web, postgres, redis, mongo y neo4j. Los servicios se localizan por nombre mediante la red interna. Hay volúmenes para las cuatro bases. El contenedor web espera healthchecks y ejecuta migraciones antes de iniciar Django. Las credenciales locales se configuran con \texttt{.env}, excluido del repositorio; se proporciona \texttt{.env.example}. MongoDB y Redis están aislados de puertos públicos, pero sin autenticación individual: únicamente laboratorio local. La aplicación se publica en localhost:8000 y Neo4j Browser en localhost:7474.
+
+\section{Pruebas y evidencias}
+\textbf{Estado de validación:} comprobación estática de sintaxis Python mediante compileall y carga del YAML con PyYAML realizadas correctamente. No se han ejecutado Django, Docker ni las bases en el entorno de generación. Los siguientes casos son un plan verificable, no resultados obtenidos.
+\begin{longtable}{p{2.6cm}p{6.8cm}p{2.7cm}}
+\toprule Caso & Resultado esperado & Estado \\\midrule
+Arranque & Cinco servicios activos y migraciones aplicadas & Pendiente\\
+Stock & Cierre válido descuenta exactamente la cantidad & Pendiente\\
+Stock insuficiente & Sin consumo ni cierre ni stock negativo & Pendiente\\
+Cierre duplicado & Segundo cierre rechazado & Pendiente\\
+Caché & MISS, HIT, TTL positivo e invalidación al editar & Pendiente\\
+OTP & Caduca a los 120 s, tres fallos invalidan, no reutilizable & Pendiente\\
+CRUD & Crear, ver, marcar revisado y borrar ficha propia & Pendiente\\
+Dashboard & Totales coinciden con agregación MongoDB & Pendiente\\
+Grafo & Consumo proyectado y sugerencia coherente con Cypher & Pendiente\\
+Roles & Recepción no cierra órdenes; mecánico no crea órdenes & Pendiente\\
+Persistencia & Reiniciar Compose conserva datos & Pendiente\\\bottomrule
+\end{longtable}
+Los tres casos de stock tienen pruebas automatizadas en \texttt{taller/tests.py}. Se adjunta un guion con comandos para recoger las evidencias reales. Antes de entregar se deberán incorporar capturas de la web, TTL, resultados CRUD, Cypher, salida de Compose y tiempos observados sin y con caché. No se han inventado capturas ni cifras.
+
+\section{Organización del equipo}
+El reparto propuesto respeta las responsabilidades de la presentación inicial. Debe confirmarse con las contribuciones reales y el historial del repositorio antes de entregar.
+\begin{tabularx}{\textwidth}{p{3.5cm}XX}
+\toprule Integrante & Responsabilidad principal & Revisión cruzada \\\midrule
+Andrés Jiménez & Django, modelos, formularios, vistas y memoria & Fernando revisa transacciones.\\
+Fernando Martínez & Integración de Redis, MongoDB y Neo4j, consultas y coordinación & Manuel revisa flujos de datos.\\
+Manuel Vázquez & Compose, carga de datos, pruebas, integración y demo & Andrés revisa reproducibilidad.\\\bottomrule
+\end{tabularx}
+
+Plan de cierre: revisar código por áreas, integrar, levantar en un equipo limpio, ejecutar los casos, recoger evidencias y ensayar la defensa. No se afirma que estas tareas ya hayan sido realizadas por los integrantes. No se dispone de fechas reales de desarrollo ni historial Git para comparar la planificación; completar ese contraste con los datos del equipo.
+
+\section{Declaración de uso de inteligencia artificial}
+Se ha utilizado ChatGPT como apoyo para reconstruir una implementación a partir de la propuesta de TallerHub, generar código Django y adaptadores, preparar Compose, diseñar pruebas y redactar una memoria y presentación iniciales. Los integrantes deben revisar, ejecutar y comprender el código, registrar sus aportaciones reales y comprobar las evidencias. Se conservarán los prompts de trabajo si el profesor los solicita. No se utilizará IA durante la defensa.
+
+\section{Conclusiones y trabajo futuro}
+La solución implementa en código un flujo de gestión de taller con responsabilidades diferenciadas entre cuatro motores. La decisión central es mantener la integridad del inventario en PostgreSQL y complementar los datos con caché, documentos y grafo. Quedan pendientes las pruebas integrales y la evidencia real. Como mejoras: varias líneas por orden, canal OTP real, recuperación automática de proyecciones, índices y restricciones de unicidad en Neo4j y tratamiento de caídas de Redis/MongoDB.
+
+\section{Referencias}
+Material docente: presentación inicial de TallerHub (7 de octubre de 2026), Presentación Final del Proyecto, Dr. Anier Soria Lorente, y plantilla de memoria técnica. Referencias para consulta: \url{https://docs.djangoproject.com/}, \url{https://redis.io/docs/}, \url{https://www.mongodb.com/docs/languages/python/pymongo-driver/}, \url{https://neo4j.com/docs/}, \url{https://docs.docker.com/compose/}.
+
+\appendix
+\section{Manual de despliegue}
+Instalar Docker Desktop con Compose v2. Descomprimir el código, abrir la raíz en terminal y copiar el archivo de entorno de ejemplo. En PowerShell utilizar Copy-Item.
+\begin{lstlisting}
+cp .env.example .env
+docker compose up --build -d
+docker compose ps
+docker compose exec web python manage.py demo
+docker compose logs -f web
+\end{lstlisting}
+Abrir \url{http://localhost:8000}. Neo4j Browser: \url{http://localhost:7474}. PostgreSQL, Redis y MongoDB se acceden mediante docker compose exec. Para parar: docker compose down. No usar down -v salvo para eliminar los datos de prueba.
+\section{Datos y usuarios de prueba}
+Usuarios ficticios admin, recepcion y mecanico. Contraseña de demostración común: \texttt{TallerDemo2026!}. El OTP aparece en los logs web. Datos: Seat Ibiza, filtro de aceite, aceite 5W30, orden histórica cerrada y orden abierta. El comando demo prepara los datos; no usar en producción.
+\section{Consultas principales y verificación}
+\begin{lstlisting}
+docker compose exec web python manage.py test taller
+docker compose exec redis redis-cli --scan --pattern '*stock*'
+docker compose exec redis redis-cli TTL tallerhub:1:stock
+docker compose exec mongo mongosh tallerhub --eval 'db.actividad.find().limit(5).toArray()'
+docker compose exec web python manage.py reconstruir_grafo
+\end{lstlisting}
+Los restantes comandos y el recorrido completo están en README.md y en el guion adjunto. Las evidencias deberán registrarse con fecha y entorno de ejecución.
+\end{document}

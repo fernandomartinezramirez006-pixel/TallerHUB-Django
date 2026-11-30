@@ -1,0 +1,178 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{lmodern,graphicx,tikz,booktabs,fontawesome5}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\definecolor{Navy}{HTML}{102A43}
+\definecolor{Blue}{HTML}{2B78AE}
+\definecolor{Orange}{HTML}{F28C28}
+\definecolor{Paper}{HTML}{F3F6FA}
+\definecolor{Green}{HTML}{1B8A5A}
+\definecolor{Red}{HTML}{B85042}
+\definecolor{Purple}{HTML}{7258A0}
+\definecolor{Muted}{HTML}{52677C}
+\setbeamercolor{normal text}{fg=Navy,bg=Paper}
+\setbeamercolor{frametitle}{fg=Navy,bg=Paper}
+\setbeamercolor{structure}{fg=Blue}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=.65cm,text margin right=.65cm}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{frametitle}{\vspace{.25cm}\hspace{.02cm}\textcolor{Orange}{\rule{2.5pt}{.52cm}}\hspace{.18cm}\insertframetitle\par\vspace{.15cm}}
+\setbeamertemplate{footline}{\begin{tikzpicture}\fill[Navy] (0,0) rectangle (16,.35);\node[anchor=west,text=white,font=\tiny] at (.65,.175){TALLERHUB \quad / \quad AMPLIACIÓN DE BASES DE DATOS};\node[anchor=east,text=white,font=\tiny] at (15.35,.175){\insertframenumber\ / \inserttotalframenumber};\fill[Orange] (0,.35) rectangle ({16*\insertframenumber/max(1,\inserttotalframenumber)},.39);\end{tikzpicture}}
+\newcommand{\eyebrow}[1]{\textcolor{Blue}{\scriptsize\bfseries\MakeUppercase{#1}}}
+\newcommand{\noteLine}[1]{\par\vspace{.25cm}{\small\color{Muted}#1}}
+\newcommand{\tile}[4]{\begin{tikzpicture}\node[fill=white,rounded corners=5pt,minimum height=#2,text width=\dimexpr#1-16pt\relax,inner sep=8pt,align=left,anchor=north west] (a) {\textcolor{#3}{\large\bfseries #4}};\end{tikzpicture}}
+\newcommand{\panel}[4]{\begin{minipage}[t]{#1}\begin{beamercolorbox}[wd=\linewidth,sep=.25cm,rounded=true]{panel}\textcolor{#2}{\Large #3}\par\vspace{.15cm}#4\end{beamercolorbox}\end{minipage}}
+\setbeamercolor{panel}{fg=Navy,bg=white}
+\newcommand{\callout}[1]{\begin{beamercolorbox}[wd=\linewidth,sep=.22cm,rounded=true]{callout}\small\bfseries #1\end{beamercolorbox}}
+\setbeamercolor{callout}{fg=white,bg=Navy}
+\tikzset{flowstep/.style={rounded corners=5pt,fill=white,draw=Blue!25,minimum height=1.2cm,text width=2.65cm,align=center,font=\small},flowarrow/.style={-{Stealth[length=2.5mm]},thick,draw=Blue}}
+\begin{document}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\fill[Navy] (current page.south west) rectangle (current page.north east);
+\fill[Blue!55!Navy] ([xshift=10.7cm]current page.south west) rectangle (current page.north east);
+\fill[Orange] ([xshift=.75cm,yshift=7.7cm]current page.south west) rectangle ++(.9,.10);
+\node[anchor=west,text=Orange,font=\small\bfseries] at ([xshift=.75cm,yshift=7.2cm]current page.south west){PROYECTO FINAL · 2026/27};
+\node[anchor=west,text=white,font=\fontsize{34}{38}\selectfont\bfseries] at ([xshift=.75cm,yshift=5.9cm]current page.south west){TallerHub};
+\node[anchor=west,text=white,align=left,font=\Large] at ([xshift=.75cm,yshift=4.35cm]current page.south west){Una intranet para gestionar\\talleres mecánicos};
+\node[anchor=west,text=white!75,font=\small] at ([xshift=.75cm,yshift=3.15cm]current page.south west){Producto · arquitectura · demostración};
+\node[anchor=west,text=white,font=\small,align=left] at ([xshift=.75cm,yshift=1.5cm]current page.south west){Andrés Jiménez · Fernando Martínez · Manuel Vázquez\\Universidad Loyola Andalucía · Diciembre 2026};
+\node at ([xshift=13.35cm,yshift=4.6cm]current page.south west){\includegraphics[width=4.1cm]{img/logo.png}};
+\end{tikzpicture}
+\end{frame}
+\begin{frame}{01 / El taller, en un solo lugar}
+\eyebrow{Problema y solución}\par\vspace{.4cm}
+\panel{.31\linewidth}{Orange}{\faBoxes}{\textbf{Inventario}\par\small De Excel y papel a un stock centralizado con alertas.}\hfill
+\panel{.31\linewidth}{Blue}{\faCar}{\textbf{Historial}\par\small De información dispersa a órdenes asociadas a cada vehículo.}\hfill
+\panel{.31\linewidth}{Green}{\faTools}{\textbf{Trazabilidad}\par\small De consumos sin control a piezas y horas por mecánico.}
+\vspace{.6cm}\callout{Recepción crea órdenes; el mecánico registra el trabajo; administración consulta las métricas.}
+\end{frame}
+\begin{frame}{02 / De la propuesta al código}
+\begin{columns}[T]\column{.48\textwidth}
+\eyebrow{Núcleo desarrollado}\par\medskip
+\textcolor{Green}{\faCheckCircle}\quad Acceso por roles y OTP\par\medskip
+\textcolor{Green}{\faCheckCircle}\quad Clientes, vehículos y órdenes\par\medskip
+\textcolor{Green}{\faCheckCircle}\quad Stock, consumo y horas\par\medskip
+\textcolor{Green}{\faCheckCircle}\quad Revisiones, métricas y sugerencias
+\column{.48\textwidth}\eyebrow{Decisiones de alcance}\par\medskip
+\textbf{Una línea de material por orden.}\par\smallskip\small Descuento al cierre en vez de reserva temporal en Redis.\par\medskip
+\textbf{Sin pagos ni app móvil.}\par\smallskip\small Recomendación histórica, sin aprendizaje automático.
+\end{columns}
+\vfill\noteLine{La implementación está preparada para validación integral; todavía no hay evidencias de ejecución.}
+\end{frame}
+\begin{frame}{03 / Cuatro motores, una fuente de verdad}
+\centering
+\begin{tikzpicture}[>=Stealth]
+\node[fill=Navy,text=white,rounded corners=5pt,minimum width=4.4cm,minimum height=.9cm,font=\bfseries] (web) at (0,2.1){\faDesktop\quad Django};
+\node[font=\scriptsize,text=Muted] at (0,3.0){Navegador / formularios / lógica de negocio};
+\foreach \x/\name/\desc/\col in {-5.35/PostgreSQL/Negocio y stock/Blue,-1.78/Redis/Caché y OTP/Red,1.78/MongoDB/Eventos y fichas/Green,5.35/Neo4j/Sugerencias/Purple}{
+\node[rounded corners=5pt,fill=\col,text=white,minimum width=3.15cm,minimum height=1.25cm,align=center] (db) at (\x,-.2){\bfseries \name\\[-1pt]\scriptsize \desc};
+\draw[flowarrow] (web.south) -- (0,1.15) -| (db.north);}
+\draw[dashed,Muted!65,rounded corners=6pt] (-7.1,-1.35) rectangle (7.1,2.8);
+\node[anchor=west,text=Muted,font=\scriptsize] at (-6.9,-1.12){Docker Compose · red interna};
+\end{tikzpicture}
+\vspace{.25cm}\callout{PostgreSQL conserva los datos transaccionales; los demás motores los complementan.}
+\end{frame}
+\begin{frame}{04 / PostgreSQL: cerrar una orden sin perder integridad}
+\eyebrow{Una transacción atómica}\par\vspace{.4cm}
+\begin{center}\begin{tikzpicture}[node distance=.45cm]
+\node[flowstep] (a){\textcolor{Blue}{\faLock}\\Bloquear orden y pieza};
+\node[flowstep,right=of a] (b){Validar stock y estado};
+\node[flowstep,right=of b] (c){Descontar y registrar consumo};
+\node[flowstep,right=of c] (d){Guardar horas y cerrar};
+\draw[flowarrow](a)--(b);\draw[flowarrow](b)--(c);\draw[flowarrow](c)--(d);
+\end{tikzpicture}\end{center}
+\vspace{.25cm}
+\begin{columns}[T]\column{.48\textwidth}\textbf{Si hay stock}\par\small Se confirman todos los cambios juntos.\column{.48\textwidth}\textbf{Si no hay stock}\par\small Se rechaza la operación sin modificar datos.\end{columns}
+\vfill\callout{transaction.atomic + select\_for\_update: el stock real no depende de Redis.}
+\end{frame}
+\begin{frame}{05 / Redis: datos rápidos y temporales}
+\begin{columns}[T]\column{.49\textwidth}
+\begin{beamercolorbox}[wd=\linewidth,sep=.3cm,rounded=true]{panel}
+\eyebrow{Caché del inventario}\par\textcolor{Blue}{\fontsize{33}{38}\selectfont\bfseries 60}\enspace segundos\par\medskip
+\small MISS: leer SQL y guardar.\par HIT: devolver el dato de Redis.\par Invalidar al cambiar el stock.
+\end{beamercolorbox}
+\column{.49\textwidth}
+\begin{beamercolorbox}[wd=\linewidth,sep=.3cm,rounded=true]{panel}
+\eyebrow{Código OTP}\par\textcolor{Red}{\fontsize{33}{38}\selectfont\bfseries 120}\enspace segundos\par\medskip
+\small Tres intentos; un único uso.\par HMAC del código y validación atómica.\par Entrega simulada mediante logs.
+\end{beamercolorbox}\end{columns}
+\vspace{.4cm}\noteLine{En la demo: consultar inventario dos veces y mostrar TTL e invalidación con redis-cli.}
+\end{frame}
+\begin{frame}{06 / MongoDB: actividad y fichas flexibles}
+\begin{columns}[T]\column{.48\textwidth}
+\eyebrow{Colecciones}\par\medskip
+\begin{beamercolorbox}[wd=\linewidth,sep=.3cm,rounded=true]{panel}\textbf{actividad}\par\small Usuario, acción, fecha, detalle variable.\par\medskip\textbf{revisiones}\par\small Orden, autor, nota, estado.\end{beamercolorbox}
+\column{.48\textwidth}\eyebrow{CRUD con PyMongo}\par\medskip
+\begin{tikzpicture}[every node/.style={rounded corners=3pt,minimum height=.7cm,minimum width=2.8cm,font=\small\bfseries}]
+\node[fill=Green!12,text=Green] at (0,0){Crear};\node[fill=Blue!12,text=Blue] at (3.05,0){Consultar};\node[fill=Blue!12,text=Blue] at (0,-.95){Actualizar};\node[fill=Red!12,text=Red] at (3.05,-.95){Borrar};
+\end{tikzpicture}\par\medskip
+\small Dashboard: agrupar eventos por acción y contar documentos.
+\end{columns}
+\vfill\callout{Las horas y el consumo se calculan en SQL; MongoDB aporta actividad y revisiones.}
+\end{frame}
+\begin{frame}{07 / Neo4j: recomendaciones que se pueden explicar}
+\centering\vspace{.25cm}
+\begin{tikzpicture}[node distance=1.6cm,every node/.style={font=\small},>=Stealth]
+\node[fill=Blue,text=white,rounded corners=5pt,inner sep=10pt,align=center](a){Modelo\\\bfseries Seat Ibiza};
+\node[fill=Navy,text=white,rounded corners=5pt,inner sep=10pt,align=center,right=of a](b){Avería\\\bfseries Mantenimiento};
+\node[fill=Green,text=white,rounded corners=5pt,inner sep=10pt,align=center,right=of b](c){Pieza\\\bfseries Filtro de aceite};
+\draw[flowarrow](a)--node[above,font=\tiny]{PRESENTA}(b);\draw[flowarrow](b)--node[above,font=\tiny]{USA}(c);
+\end{tikzpicture}
+\vspace{.45cm}\par\raggedright\textbf{¿Por qué se recomienda una pieza?}\par\small Porque aparece en consumos históricos asociados a esa avería. Cypher ordena por frecuencia de registros, no por unidades.
+\vfill\callout{Si falla el grafo, PostgreSQL conserva el consumo y permite reconstruirlo.}
+\end{frame}
+\begin{frame}{08 / Docker: cinco servicios coordinados}
+\begin{columns}[T]\column{.56\textwidth}
+\begin{tikzpicture}[every node/.style={font=\small,rounded corners=4pt}]
+\draw[dashed,Blue,rounded corners=5pt] (-.2,-2.8) rectangle (7.2,1.0);
+\node[fill=Navy,text=white,minimum width=5cm,minimum height=.7cm] at (3.5,.4){web / Django};
+\foreach \x/\y/\t/\c in {1.65/-.7/postgres/Blue,5.35/-.7/redis/Red,1.65/-1.8/mongo/Green,5.35/-1.8/neo4j/Purple}{\node[fill=\c,text=white,minimum width=3cm,minimum height=.6cm] at (\x,\y){\t};\node[font=\tiny,text=Muted] at (\x,\y-.4){volumen persistente};}
+\node[font=\tiny,text=Muted] at (3.5,-2.6){Red interna · nombres de servicio};
+\end{tikzpicture}
+\column{.40\textwidth}\eyebrow{Reproducibilidad}\par\medskip
+\small\textbf{1.} Copiar .env.example\par\medskip\textbf{2.} Levantar Compose\par\medskip\textbf{3.} Cargar datos de ejemplo\par\medskip\textbf{4.} Abrir localhost:8000
+\end{columns}
+\vfill\callout{\texttt{docker compose up --build -d}}
+\end{frame}
+\begin{frame}{09 / Demostración: una reparación de principio a fin}
+\eyebrow{Recorrido preparado para ejecutar en directo}\par\vspace{.35cm}
+\begin{tikzpicture}[node distance=.25cm]
+\node[flowstep,text width=2.30cm] (a){\textcolor{Red}{\faKey}\\Acceso OTP};
+\node[flowstep,text width=2.30cm,right=of a] (b){\textcolor{Red}{\faBoxes}\\Inventario HIT/MISS};
+\node[flowstep,text width=2.30cm,right=of b] (c){\textcolor{Blue}{\faTools}\\Cerrar orden};
+\node[flowstep,text width=2.30cm,right=of c] (d){\textcolor{Purple}{\faProjectDiagram}\\Ver sugerencias};
+\node[flowstep,text width=2.30cm,right=of d] (e){\textcolor{Green}{\faChartBar}\\Dashboard};
+\draw[flowarrow](a)--(b);\draw[flowarrow](b)--(c);\draw[flowarrow](c)--(d);\draw[flowarrow](d)--(e);
+\end{tikzpicture}
+\vspace{.45cm}\small Mostrar el efecto de cada acción en Redis, SQL, MongoDB y Neo4j. Comprobar también un cierre con stock insuficiente.
+\vfill\noteLine{Plan B: capturas reales del recorrido, una vez ejecutado y ensayado.}
+\end{frame}
+\begin{frame}{10 / Qué hemos comprobado y qué falta}
+\begin{columns}[T]\column{.48\textwidth}\eyebrow{Comprobación estática}\par\medskip
+\textcolor{Green}{\faCheckCircle}\quad Sintaxis Python\par\medskip\textcolor{Green}{\faCheckCircle}\quad Estructura YAML\par\medskip\textcolor{Blue}{\faFileCode}\quad Tres pruebas SQL escritas\par\medskip\small Cierre válido, stock insuficiente y cierre duplicado.
+\column{.48\textwidth}\eyebrow{Validación pendiente}\par\medskip
+\textcolor{Orange}{\faClock}\quad Arranque desde cero\par\medskip\textcolor{Orange}{\faClock}\quad Ejecución de pruebas\par\medskip\textcolor{Orange}{\faClock}\quad TTL, CRUD, Cypher y métricas\par\medskip\textcolor{Orange}{\faClock}\quad Capturas y tiempos reales
+\end{columns}
+\vfill\callout{No se presentan resultados de ejecución que aún no se han obtenido.}
+\end{frame}
+\begin{frame}{11 / Tres responsabilidades, un proyecto}
+\eyebrow{Reparto propuesto según la presentación inicial}\par\vspace{.4cm}
+\panel{.31\linewidth}{Blue}{\faCode}{\textbf{Andrés}\par\small Django y PostgreSQL\par\medskip Modelos, transacciones y memoria.}\hfill
+\panel{.31\linewidth}{Green}{\faDatabase}{\textbf{Fernando}\par\small Redis, MongoDB y Neo4j\par\medskip Adaptadores y consultas.}\hfill
+\panel{.31\linewidth}{Orange}{\faCogs}{\textbf{Manuel}\par\small Docker e integración\par\medskip Datos de prueba y demo.}
+\vfill\noteLine{Confirmar aportaciones reales, revisar el trabajo de los compañeros y ensayar la defensa completa.}
+\end{frame}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\fill[Navy] (current page.south west) rectangle (current page.north east);
+\node[anchor=west,text=Orange,font=\small\bfseries] at ([xshift=1cm,yshift=7.1cm]current page.south west){CONCLUSIÓN};
+\node[anchor=west,text=white,font=\fontsize{26}{31}\selectfont\bfseries,align=left] at ([xshift=1cm,yshift=5.35cm]current page.south west){Un sistema sencillo.\\Cuatro bases,\\un mismo propósito.};
+\node[anchor=west,text=white!80,font=\large,align=left] at ([xshift=1cm,yshift=2.65cm]current page.south west){Integridad en SQL · rapidez en Redis\\actividad en MongoDB · relaciones en Neo4j};
+\node[anchor=west,text=Orange,font=\Large\bfseries] at ([xshift=1cm,yshift=1.35cm]current page.south west){¿Preguntas?};
+\node at ([xshift=13.2cm,yshift=4.7cm]current page.south west){\includegraphics[width=3.7cm]{img/logo.png}};
+\end{tikzpicture}
+\end{frame}
+\end{document}
