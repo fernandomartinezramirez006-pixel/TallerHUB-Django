@@ -1,0 +1,16 @@
+﻿PS TallerHub> docker compose exec -T web sh -c "python manage.py shell < evidencias/scripts/ev04_cache.py"
+11 objects imported automatically (use -v 2 for details).
+
+1) Se invalida la clave "stock" para empezar de cero
+2) Primera lectura : MISS  (12.295 ms, 2 piezas leídas de PostgreSQL)
+3) Segunda lectura : HIT  (0.348 ms, servido desde Redis)
+4) TTL de tallerhub:1:stock = 60 s
+5) Tras invalidar (como al cerrar una orden): TTL = -2  (-2 = la clave ya no existe)
+6) Siguiente lectura: MISS  (vuelve a leer SQL)
+
+PS TallerHub> docker compose exec -T redis redis-cli --scan --pattern "*stock*"
+tallerhub:1:stock
+
+PS TallerHub> docker compose exec -T redis redis-cli TTL tallerhub:1:stock
+59
+

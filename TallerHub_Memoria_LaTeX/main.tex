@@ -133,6 +133,7 @@
 % Caja de indicaciones
 % ---------------------------------------------------------------------------
 \usepackage[most]{tcolorbox}
+\usetikzlibrary{arrows.meta}
 \newtcolorbox{indicacion}{
   colback=SoftBlue,
   colframe=LoyolaCyan,
@@ -152,6 +153,17 @@
     \small\itshape\color{TextGray}Sustituid este recuadro por la figura correspondiente.
   \end{tcolorbox}}
 
+% ---------------------------------------------------------------------------
+% Evidencias: si existe figuras/<nombre>.png se muestra la captura; si no,
+% aparece el recuadro discontinuo. Basta con guardar las capturas con ese nombre.
+% ---------------------------------------------------------------------------
+\newcommand{\evidencia}[3]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{figuras/#1.png}{\includegraphics[width=0.95\textwidth,height=0.36\textheight,keepaspectratio]{figuras/#1.png}}{\marcadorfigura}
+    \caption{#2}\label{#3}
+  \end{figure}}
+
 % ============================================================================
 % DATOS DEL PROYECTO - COMPLETAR POR EL GRUPO
 % ============================================================================
@@ -161,8 +173,8 @@
 \newcommand{\IntegranteDos}{Andrés Jiménez}
 \newcommand{\IntegranteTres}{Manuel Vázquez}
 \newcommand{\IntegranteCuatro}{Nombre y apellidos del integrante 4}
-\newcommand{\Repositorio}{Código adjunto; enlace pendiente de confirmar}
-\newcommand{\FechaEntrega}{Diciembre de 2026 (fecha oficial por confirmar)}
+\newcommand{\Repositorio}{\small\url{https://github.com/fernandomartinezramirez006-pixel/TallerHUB-Django}}
+\newcommand{\FechaEntrega}{2 de diciembre de 2026}
 \newcommand{\Profesor}{Dr. Anier Soria Lorente}
 
 \begin{document}
@@ -228,26 +240,65 @@
 TallerHub centraliza el inventario, el historial de vehículos y el consumo de material de un taller mecánico. La propuesta de octubre identificó tres problemas: stock en papel o Excel, historial disperso y falta de trazabilidad del material utilizado. Los usuarios son mecánicos, recepción y administración. La solución mantiene el enfoque original: una intranet Django con cuatro bases de datos complementarias.
 
 \section{Objetivos y alcance final}
-\begin{tabularx}{\textwidth}{p{4cm}X}
-\toprule Función & Implementación en el código entregado \\\midrule
-Acceso y roles & Contraseña y OTP de demostración; grupos y permisos de Django.\\
-Clientes y vehículos & Alta y edición mediante administración Django; historial por vehículo.\\
-Órdenes & Creación por recepción; cierre por mecánico asignado o administrador.\\
-Stock y consumo & Inventario, búsqueda, alertas de mínimo y descuento atómico; una pieza con cantidad y horas por orden.\\
-Dashboard & Actividad agregada de MongoDB, consumo y horas por mecánico desde SQL.\\
-Sugerencias & Recorrido Cypher por modelo, avería y pieza usada anteriormente.\\\bottomrule
-\end{tabularx}
+La tabla resume qué funcionalidades de la propuesta están implementadas, con qué tecnologías y dónde se demuestran. Lo parcial y lo excluido se indica y se explica.
 
-El alcance excluye facturación, pagos, proveedores, app móvil y diagnosis OBD. El código está preparado para pruebas locales; todavía no se dispone de resultados de ejecución integral.
+{\small\begin{longtable}{>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{5.1cm}}
+\toprule Funcionalidad & Tecnologías & Estado & Evidencia / comentario \\\midrule
+Acceso con contraseña y OTP & SQL + Redis & Implementada & TTL, bloqueo y caducidad del OTP (figs.~\ref{fig:otp} y \ref{fig:otpcad}).\\
+Roles (recepción, mecánico, admin) & SQL (grupos Django) & Implementada & HTTP 403 donde corresponde (fig.~\ref{fig:roles}).\\
+Clientes, vehículos e historial & SQL & Implementada & Alta desde la administración; el cliente y su teléfono aparecen en cada orden, junto al historial del vehículo.\\
+Órdenes y cierre con consumo & SQL (transacción) & Implementada & Pruebas automatizadas y stock insuficiente (figs.~\ref{fig:tests} y \ref{fig:insuficiente}).\\
+Varias piezas por orden & SQL & Parcial & Cada cierre registra una sola pieza; varias líneas quedan como trabajo futuro.\\
+Inventario con caché y alertas & SQL + Redis & Implementada & MISS, HIT, TTL e invalidación (fig.~\ref{fig:cache}).\\
+Registro de actividad y fichas & MongoDB & Implementada & CRUD con PyMongo (fig.~\ref{fig:crud}).\\
+Dashboard de administración & MongoDB + SQL & Implementada & Agregación coincidente con \texttt{mongosh} (fig.~\ref{fig:dashboard}).\\
+Sugerencias de piezas & Neo4j & Implementada & Basada en el historial de averías (fig.~\ref{fig:grafo}); la colaborativa por cliente no se ha hecho.\\
+Interfaz moderna & React + Vite & Implementada & Ver sección 4.\\
+Canal real para el OTP & — & No & Simulado (logs y pantalla demo); haría falta correo o SMS.\\
+Facturación, pagos, proveedores, app móvil & — & No & Excluidos desde la propuesta inicial.\\\bottomrule
+\end{longtable}}
 
 \section{Cambios respecto a la propuesta inicial}
-Se conserva PostgreSQL como fuente de verdad. Se añade OTP con expiración y límite de intentos para ajustarse al núcleo solicitado por el profesor. Se simplifica la reserva temporal de piezas: en lugar de reservar unidades en Redis, se comprueba y descuenta el inventario al cerrar la orden en una transacción SQL. Así se evita mantener dos versiones del stock. Se limita el cierre a una línea de material y las recomendaciones a reglas históricas, no a aprendizaje automático. La caché se aplica al inventario; el historial se consulta directamente en SQL. El código anterior no se adjuntó; esta versión se ha reconstruido a partir de la presentación inicial, por lo que debe cotejarse con el trabajo previo del grupo.
+Mantenemos PostgreSQL como fuente de verdad, igual que en la propuesta. Sobre esa base hemos hecho estos cambios:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{OTP en el acceso.} Tras la contraseña se pide un código de seis cifras que caduca a los 120 segundos y admite tres intentos.
+  \item \textbf{Sin reserva temporal de piezas en Redis.} Al final comprobamos y descontamos el stock al cerrar la orden, dentro de una transacción SQL. Así no hay dos versiones del stock que mantener sincronizadas.
+  \item \textbf{Una pieza por orden.} Cada cierre registra una línea de material con su cantidad y las horas trabajadas.
+  \item \textbf{Recomendaciones a partir del historial}, sin aprendizaje automático.
+  \item \textbf{Caché solo para el inventario.} El historial de cada vehículo se consulta directamente en SQL.
+  \item \textbf{Interfaz en React.} Sustituimos las plantillas por una interfaz más moderna, sin tocar modelos, migraciones ni lógica de negocio.
+\end{itemize}
 
 \section{Arquitectura del sistema}
 \begin{center}
-\fcolorbox{LoyolaBlue}{SoftBlue}{\parbox{.86\linewidth}{\centering Navegador $\longrightarrow$ Django (vistas, formularios, ORM)\\[6pt] $\downarrow$\hspace{20mm}$\downarrow$\hspace{20mm}$\downarrow$\hspace{20mm}$\downarrow$\\ PostgreSQL\hfill Redis\hfill MongoDB\hfill Neo4j\\[5pt]\small Red interna de Docker Compose}}
+\begin{tikzpicture}[font=\small,
+  n/.style={rounded corners=2mm,minimum height=.9cm,align=center,text=white,font=\small\bfseries},
+  ar/.style={-{Stealth[length=2mm]},thick,draw=TextGray}]
+  \draw[dashed,TextGray!60,rounded corners=3mm] (-7.1,-1.8) rectangle (7.1,2.3);
+  \node[anchor=south west,text=TextGray,font=\scriptsize] at (-7.0,-1.75) {Docker Compose $\cdot$ red interna};
+  \node[n,fill=LoyolaCyan!80!black,minimum width=3.6cm] (ui) at (-2.6,1.6) {Navegador\\[-1pt]{\footnotesize\mdseries interfaz React}};
+  \node[n,fill=LoyolaBlue,minimum width=3.6cm] (dj) at (2.6,1.6) {Django\\[-1pt]{\footnotesize\mdseries vistas, formularios, ORM}};
+  \draw[ar] (ui) -- (dj);
+  \foreach \x/\t/\d/\c/\k in {-5.25/PostgreSQL/negocio y stock/LoyolaBlue!80/a,-1.75/Redis/{caché, OTP, sesiones}/red!60!black/b,1.75/MongoDB/actividad y fichas/green!45!black/c,5.25/Neo4j/sugerencias/violet!60!black/d}{
+    \node[n,fill=\c,minimum width=3.1cm] (\k) at (\x,-.55) {\t\\[-1pt]{\footnotesize\mdseries \d}};
+    \draw[ar] (dj.south) -- (2.6,.55) -| (\k.north);}
+\end{tikzpicture}
 \end{center}
-PostgreSQL conserva los datos del negocio. Redis evita consultar repetidamente el inventario y guarda OTP; MongoDB registra eventos y revisiones; Neo4j permite recorrer el historial de averías y piezas. Django conecta con los cuatro mediante ORM, caché/redis-py, PyMongo y el driver oficial de Neo4j. No se introduce una API separada porque las plantillas Django son suficientes.
+PostgreSQL conserva los datos del negocio. Redis evita consultar repetidamente el inventario y guarda OTP; MongoDB registra eventos y revisiones; Neo4j permite recorrer el historial de averías y piezas. Django conecta con los cuatro mediante ORM, caché/redis-py, PyMongo y el driver oficial de Neo4j. No se introduce una API separada.
+
+\textbf{Interfaz en React.} La capa de presentación usa React 18 y Vite. Docker compila los recursos estáticos en una fase Node y los copia al contenedor de Django, por lo que no hace falta un servidor Node aparte. La función \texttt{page()} de las vistas prepara los datos de cada pantalla y los inyecta en la plantilla mediante \texttt{json\_script}; los componentes React solo los presentan. Django sigue gestionando rutas, sesiones, CSRF, permisos, formularios y el acceso a las cuatro bases. Los filtros de órdenes y de stock, la visibilidad de la contraseña y una paleta de comandos (Ctrl/Cmd+K) usan estado local con \texttt{useState}. No hay API REST ni React Router: se conserva la navegación de Django.
+
+\textbf{Principales decisiones técnicas.}
+Cada decisión responde a una necesidad concreta del taller y tiene su comprobación en la sección 10.
+
+{\small\begin{longtable}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{2.0cm}}
+\toprule Necesidad & Decisión & Motivo (y alternativa descartada) & Evidencia \\\midrule
+El stock no puede quedar negativo ni duplicarse. & Descontar el stock al cerrar la orden, en una transacción SQL con \texttt{select\_for\_update}. & SQL es la fuente de verdad. Descartamos reservar unidades en Redis porque habría dos versiones del stock. & Figs.~\ref{fig:tests} y \ref{fig:insuficiente}\\
+El inventario se consulta en cada carga del panel. & Caché en Redis con TTL de 60~s, invalidada al cerrar una orden o editar una pieza. & Evita repetir la misma consulta; el TTL corto limita datos antiguos si falla una invalidación. & Fig.~\ref{fig:cache}\\
+Segundo factor en el acceso. & OTP en Redis guardado como HMAC, con TTL de 120~s y validación atómica en Lua. & Redis caduca el código solo. Guardar el HMAC evita exponer el código; Lua evita condiciones de carrera entre intentos. & Fig.~\ref{fig:otp}\\
+Registrar eventos con detalles distintos según la acción. & Colección \texttt{actividad} en MongoDB con un campo \texttt{detalle} flexible. & En SQL habría que prever todas las columnas; el dashboard se calcula con \texttt{\$group}. & Fig.~\ref{fig:dashboard}\\
+Sugerir piezas según averías anteriores. & Proyectar cada consumo a Neo4j tras confirmar la transacción (\texttt{on\_commit}). & Si Neo4j falla, el consumo sigue en SQL y el grafo se reconstruye con \texttt{reconstruir\_grafo}. & Fig.~\ref{fig:grafo}\\\bottomrule
+\end{longtable}}
 
 \section{Modelo de datos}
 \begin{tabularx}{\textwidth}{p{3cm}X}
@@ -259,12 +310,14 @@ Orden & Vehículo, mecánico (User), avería, horas, estado y fecha.\\
 Consumo & Orden, pieza y cantidad.\\\bottomrule
 \end{tabularx}
 
+La relación \emph{cliente $\rightarrow$ vehículos $\rightarrow$ órdenes} se aprovecha en la aplicación: cada orden muestra el cliente propietario del vehículo y su teléfono, y al crear una orden el desplegable de vehículos indica a qué cliente pertenece cada uno. En la administración de Django, cada cliente muestra sus vehículos y su número de órdenes, y las órdenes se consultan con su cliente en modo solo lectura, de forma que el cierre pase siempre por la transacción que descuenta el stock.
+
 La función \texttt{close\_order} utiliza \texttt{transaction.atomic} y \texttt{select\_for\_update} para bloquear orden y pieza. Valida cantidad, horas, estado y stock; descuenta unidades, registra consumo y cierra la orden. Si falla una operación, PostgreSQL revierte el conjunto. Las proyecciones externas se ejecutan tras confirmar la transacción, mediante \texttt{on\_commit}. No existe una transacción distribuida entre motores: SQL manda y el grafo se puede reconstruir.
 
 \section{Redis}
 La clave de caché lógica es \texttt{stock}; Django añade prefijo y versión. Su TTL es de 60 segundos. La primera consulta carga SQL, la segunda reutiliza Redis. Se invalida al cerrar una orden o al guardar una pieza desde administración. El panel muestra HIT/MISS y tiempo de lectura medido con \texttt{perf\_counter}. No se presupone que una medición aislada sea una mejora de rendimiento reproducible.
 
-El OTP se genera con \texttt{secrets}, se almacena como HMAC en \texttt{otp:<id>} durante 120 segundos y permite tres intentos. Un script Lua comprueba y consume el código de forma atómica. Las sesiones usan \texttt{cached\_db}, con respaldo SQL. Para la demostración se imprime el OTP en los logs; no equivale a un canal de segundo factor seguro. Si Redis no está disponible, la implementación actual puede impedir acceso y lectura de caché; la tolerancia completa a ese fallo queda fuera del prototipo.
+El OTP se genera con \texttt{secrets}, se almacena como HMAC en \texttt{otp:<id>} durante 120 segundos y permite tres intentos. Un script Lua comprueba y consume el código de forma atómica. Las sesiones usan \texttt{cached\_db}, con respaldo SQL. Para la demostración el OTP se imprime en los logs y, en modo demo, también se muestra en la pantalla de verificación; no equivale a un canal de segundo factor seguro. Redis se ejecuta con \texttt{appendonly yes}, así que sus claves sobreviven a un reinicio del contenedor; aunque se perdieran, la caché se recalcula desde SQL en la siguiente lectura y las sesiones tienen respaldo en la base de datos. Si Redis no está disponible, la implementación actual puede impedir el acceso con OTP y la lectura de la caché; la tolerancia completa a ese fallo queda fuera del prototipo.
 
 \section{MongoDB}
 Se utilizan dos colecciones: actividad y revisiones. La primera almacena usuario, acción, fecha y un objeto de detalles variable. La segunda guarda el identificador SQL de la orden, autor, nota y estado. Las fichas permiten demostrar CRUD sin alterar los datos transaccionales.
@@ -287,66 +340,154 @@ ORDER BY frecuencia DESC,nombre LIMIT 5
 Si falla Neo4j después del cierre, se conserva la operación SQL y se registra el error. El comando \texttt{reconstruir\_grafo} elimina los nodos de TallerHub en la instancia dedicada y vuelve a proyectar los consumos desde SQL. No es un mecanismo de recuperación automático ni debe ejecutarse mientras se realizan cierres concurrentes.
 
 \section{Integración y dockerización}
-Compose define web, postgres, redis, mongo y neo4j. Los servicios se localizan por nombre mediante la red interna. Hay volúmenes para las cuatro bases. El contenedor web espera healthchecks y ejecuta migraciones antes de iniciar Django. Las credenciales locales se configuran con \texttt{.env}, excluido del repositorio; se proporciona \texttt{.env.example}. MongoDB y Redis están aislados de puertos públicos, pero sin autenticación individual: únicamente laboratorio local. La aplicación se publica en localhost:8000 y Neo4j Browser en localhost:7474.
+Compose define web, postgres, redis, mongo y neo4j. La imagen web se construye en dos fases: una fase Node compila la interfaz React con Vite y una fase Python instala Django y copia los estáticos generados. Los servicios se localizan por nombre mediante la red interna. Hay volúmenes para las cuatro bases. El contenedor web espera healthchecks y ejecuta migraciones antes de iniciar Django. Las credenciales locales se configuran con \texttt{.env}, excluido del repositorio; se proporciona \texttt{.env.example}. MongoDB y Redis están aislados de puertos públicos, pero sin autenticación individual: únicamente laboratorio local. La aplicación se publica en localhost:8000 y Neo4j Browser en localhost:7474.
 
 \section{Pruebas y evidencias}
-\textbf{Estado de validación:} comprobación estática de sintaxis Python mediante compileall y carga del YAML con PyYAML realizadas correctamente. No se han ejecutado Django, Docker ni las bases en el entorno de generación. Los siguientes casos son un plan verificable, no resultados obtenidos.
-\begin{longtable}{p{2.6cm}p{6.8cm}p{2.7cm}}
-\toprule Caso & Resultado esperado & Estado \\\midrule
-Arranque & Cinco servicios activos y migraciones aplicadas & Pendiente\\
-Stock & Cierre válido descuenta exactamente la cantidad & Pendiente\\
-Stock insuficiente & Sin consumo ni cierre ni stock negativo & Pendiente\\
-Cierre duplicado & Segundo cierre rechazado & Pendiente\\
-Caché & MISS, HIT, TTL positivo e invalidación al editar & Pendiente\\
-OTP & Caduca a los 120 s, tres fallos invalidan, no reutilizable & Pendiente\\
-CRUD & Crear, ver, marcar revisado y borrar ficha propia & Pendiente\\
-Dashboard & Totales coinciden con agregación MongoDB & Pendiente\\
-Grafo & Consumo proyectado y sugerencia coherente con Cypher & Pendiente\\
-Roles & Recepción no cierra órdenes; mecánico no crea órdenes & Pendiente\\
-Persistencia & Reiniciar Compose conserva datos & Pendiente\\\bottomrule
+Las pruebas se ejecutaron el 30 de noviembre de 2026 en un equipo Windows con Docker 29.10.1 y Docker Compose 5.8.1, sobre el sistema completo levantado con \texttt{docker compose up --build}. Para automatizarlas preparamos el script \texttt{evidencias/evidencias.ps1}, que lanza cada comando y guarda su salida en \texttt{evidencias/salidas/}. Las figuras de esta sección reproducen esas salidas; solo se han acortado los bloques repetitivos (migraciones y mensajes de Docker), y el recorte queda indicado con \texttt{[...]}. Para las figuras 7, 8 y 10 se cargaron antes datos de volumen con el comando \texttt{poblar} (33 clientes, 60 vehículos, 28 piezas, 122 órdenes y 600 eventos).
+
+\begin{longtable}{p{2.6cm}p{6.6cm}p{1.5cm}p{1.6cm}}
+\toprule Caso & Resultado esperado & Figura & Estado \\\midrule
+Arranque & Cinco servicios activos y migraciones aplicadas & \ref{fig:arranque} & Superada\\
+Stock & Cierre válido descuenta exactamente la cantidad & \ref{fig:tests} & Superada\\
+Stock insuficiente & Sin consumo ni cierre ni stock negativo & \ref{fig:tests}, \ref{fig:insuficiente} & Superada\\
+Cierre duplicado & Segundo cierre rechazado & \ref{fig:tests} & Superada\\
+Caché & MISS, HIT, TTL positivo e invalidación & \ref{fig:cache} & Superada\\
+OTP & Caduca a los 120 s, tres fallos invalidan, no reutilizable & \ref{fig:otp}, \ref{fig:otpcad} & Superada\\
+CRUD & Crear, ver, marcar revisado y borrar ficha propia & \ref{fig:crud} & Superada\\
+Dashboard & Totales coinciden con agregación MongoDB & \ref{fig:dashboard} & Superada\\
+Grafo & Consumo proyectado y sugerencia coherente con Cypher & \ref{fig:grafo} & Superada\\
+Roles & Recepción no cierra órdenes; mecánico no crea órdenes & \ref{fig:roles} & Superada\\
+Persistencia & Reiniciar Compose conserva datos & \ref{fig:persistencia} & Superada\\\bottomrule
 \end{longtable}
-Los tres casos de stock tienen pruebas automatizadas en \texttt{taller/tests.py}. Se adjunta un guion con comandos para recoger las evidencias reales. Antes de entregar se deberán incorporar capturas de la web, TTL, resultados CRUD, Cypher, salida de Compose y tiempos observados sin y con caché. No se han inventado capturas ni cifras.
+
+Varios casos comprueban a propósito \textbf{lo que puede fallar}: un cierre sin stock suficiente, un segundo cierre de la misma orden, un código OTP erróneo tres veces, un usuario que intenta borrar una ficha ajena y accesos sin permiso. En todos el sistema rechaza la operación sin dejar datos a medias.
+
+\textbf{Limitaciones de las pruebas.} El arranque se hizo con \texttt{--build} en el equipo del grupo, pero no en una máquina distinta y limpia.
+
+\textbf{Observaciones.} En la caché, la primera lectura (MISS) tardó 12,3~ms y la segunda (HIT) 0,35~ms; es una única medición con pocos datos y no la presentamos como una mejora de rendimiento general. En el OTP, tras tres intentos fallidos la clave se elimina, de modo que ni siquiera el código correcto es aceptado. En el CRUD, un usuario distinto del autor no puede borrar la ficha (0 documentos borrados). En el grafo, la frecuencia de cada pieza se comparte entre todos los modelos con la misma avería, tal y como se explica en la sección 8.
+
+Las figuras \ref{fig:web-login} a \ref{fig:web-dashboard} muestran la aplicación web funcionando con los datos de volumen; a continuación se incluyen las salidas de consola de cada caso.
+
+\evidencia{web-login}{Pantalla de acceso con usuario y contraseña; después se pide el código OTP.}{fig:web-login}
+\evidencia{web-panel}{Panel principal: órdenes abiertas y cerradas, piezas en catálogo y stock bajo, con las órdenes de trabajo desde PostgreSQL.}{fig:web-panel}
+\evidencia{web-inventario}{Inventario con alertas de stock bajo («Pedir») y el indicador de caché de Redis; en esta primera lectura, MISS con su tiempo.}{fig:web-inventario}
+\evidencia{web-orden}{Ficha de una orden abierta: cierre con descuento de stock, historial del vehículo y recomendaciones de Neo4j. Esta avería no tiene historial para ese modelo y la web lo indica en lugar de inventar una sugerencia; el caso con historial aparece en la figura \ref{fig:grafo}.}{fig:web-orden}
+\evidencia{web-revisiones}{Fichas de revisión del usuario, guardadas en MongoDB, con las acciones de marcar como revisada y eliminar.}{fig:web-revisiones}
+\evidencia{web-dashboard}{Dashboard de administración: actividad agregada en MongoDB, y consumo y horas por mecánico desde PostgreSQL.}{fig:web-dashboard}
+
+\evidencia{01-arranque}{Arranque: \texttt{docker compose ps} con los cinco servicios activos y la migración de \texttt{taller} aplicada.}{fig:arranque}
+\evidencia{02-tests}{Pruebas automatizadas: las tres pruebas de \texttt{taller/tests.py} superadas.}{fig:tests}
+\evidencia{03-stock-insuficiente}{Cierre con más unidades de las disponibles: se rechaza y el stock, los consumos y el estado de la orden no cambian.}{fig:insuficiente}
+\evidencia{04-cache}{Caché del inventario en Redis: MISS, HIT, TTL de la clave e invalidación.}{fig:cache}
+\evidencia{05-otp}{OTP: Redis guarda solo el HMAC, con TTL de 120~s; bloqueo tras tres fallos y código de un solo uso.}{fig:otp}
+\evidencia{05b-otp-caducidad}{Caducidad del OTP: se sigue el TTL durante 122~s; al expirar, la clave desaparece y el código correcto se rechaza.}{fig:otpcad}
+\evidencia{06-crud}{CRUD de fichas de revisión en MongoDB, con el filtro por autor en el borrado.}{fig:crud}
+\evidencia{07-dashboard}{Datos del dashboard: la agregación de MongoDB coincide con \texttt{mongosh}; consumo y horas por mecánico desde SQL.}{fig:dashboard}
+\evidencia{08-grafo}{Grafo de Neo4j: piezas sugeridas para una orden abierta y la misma relación consultada con \texttt{cypher-shell}.}{fig:grafo}
+\evidencia{09-roles}{Control de roles con peticiones HTTP a las vistas: HTTP 403 donde corresponde y 200 en el caso permitido.}{fig:roles}
+\evidencia{10-persistencia}{Persistencia: los recuentos de las cuatro bases son idénticos antes y después de \texttt{docker compose down} y \texttt{up}.}{fig:persistencia}
 
 \section{Organización del equipo}
-El reparto propuesto respeta las responsabilidades de la presentación inicial. Debe confirmarse con las contribuciones reales y el historial del repositorio antes de entregar.
-\begin{tabularx}{\textwidth}{p{3.5cm}XX}
+El reparto respeta las responsabilidades definidas en la presentación inicial.
+
+\noindent\begin{tabularx}{\textwidth}{p{3.5cm}XX}
 \toprule Integrante & Responsabilidad principal & Revisión cruzada \\\midrule
 Andrés Jiménez & Django, modelos, formularios, vistas y memoria & Fernando revisa transacciones.\\
 Fernando Martínez & Integración de Redis, MongoDB y Neo4j, consultas y coordinación & Manuel revisa flujos de datos.\\
 Manuel Vázquez & Compose, carga de datos, pruebas, integración y demo & Andrés revisa reproducibilidad.\\\bottomrule
 \end{tabularx}
 
-Plan de cierre: revisar código por áreas, integrar, levantar en un equipo limpio, ejecutar los casos, recoger evidencias y ensayar la defensa. No se afirma que estas tareas ya hayan sido realizadas por los integrantes. No se dispone de fechas reales de desarrollo ni historial Git para comparar la planificación; completar ese contraste con los datos del equipo.
+\textbf{Reparto de la defensa.} Hemos preparado una exposición de diez minutos, incluida la demostración, con la presentación simplificada de 15 diapositivas. Andrés presenta las diapositivas 1--5 y vuelve para las 14--15 (3 min 5 s); Fernando presenta las 6--8 y la 13 (2 min 45 s); Manuel presenta las 9--12, incluida la demostración (3 min 40 s). Reservamos 30 segundos de margen. Este reparto de la exposición no modifica las responsabilidades de desarrollo.
+
+\textbf{Plan y realidad.}
+La tabla recoge los hitos del proyecto con su fecha real y lo que cambió respecto a lo previsto en la propuesta de octubre.
+
+{\small\begin{longtable}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{8.0cm}}
+\toprule Hito & Fecha & Qué ocurrió y desviación respecto al plan \\\midrule
+Presentación inicial & 7 oct 2026 & Propuesta, alcance y arquitectura conceptual.\\
+Núcleo Django y SQL & octubre--noviembre & Modelos, roles y cierre transaccional. Se simplificó a una pieza por orden para cerrar antes el núcleo.\\
+Redis, MongoDB y Neo4j & noviembre & Se descartó la reserva temporal de piezas en Redis para no mantener dos versiones del stock.\\
+Repositorio común & 25 nov 2026 & Primera subida conjunta a GitHub, coincidiendo con la sesión de preparación de la defensa.\\
+Interfaz React & 28 nov 2026 & No estaba en la propuesta: se añadió al final para mejorar la interfaz sin tocar la lógica.\\
+Pruebas y evidencias & 30 nov 2026 & Ejecución de los once casos sobre el sistema desplegado (sección 10).\\
+Entrega y defensa & 1--2 dic 2026 & Entrega de la memoria y defensa oral.\\\bottomrule
+\end{longtable}}
+
+La principal desviación es que la integración completa y las pruebas se concentraron en la última semana. Para reducir el riesgo, automatizamos las pruebas en un script que se puede repetir antes de la defensa.
+
+\textbf{Dificultades.}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \emph{Mantener el stock coherente entre bases.} La propuesta reservaba unidades en Redis, lo que obligaba a sincronizar dos versiones del stock. Lo resolvimos dejando el stock solo en PostgreSQL y descontándolo en la transacción de cierre.
+  \item \emph{Sincronizar SQL y el grafo de Neo4j.} Si Neo4j fallaba durante el cierre, el consumo quedaba en SQL pero no en el grafo. Proyectamos tras confirmar la transacción (\texttt{on\_commit}) y añadimos \texttt{reconstruir\_grafo} para regenerarlo.
+  \item \emph{Integrar y probar al final.} Con poco margen antes de la entrega, automatizamos las pruebas en scripts que se pueden repetir en cualquier momento.
+\end{itemize}
 
 \section{Declaración de uso de inteligencia artificial}
-Se ha utilizado ChatGPT como apoyo para reconstruir una implementación a partir de la propuesta de TallerHub, generar código Django y adaptadores, preparar Compose, diseñar pruebas y redactar una memoria y presentación iniciales. Los integrantes deben revisar, ejecutar y comprender el código, registrar sus aportaciones reales y comprobar las evidencias. Se conservarán los prompts de trabajo si el profesor los solicita. No se utilizará IA durante la defensa.
+Hemos utilizado Claude (Anthropic) y ChatGPT (OpenAI) como herramientas de apoyo durante el proyecto. El uso ha incluido la preparación y revisión de código Django, la integración de las bases de datos y Docker, la interfaz React, la preparación de pruebas y la redacción y revisión de la memoria, la presentación y el guion en \LaTeX{} y PDF.
+
+Somos responsables de comprobar el código, entender las decisiones y verificar los resultados con las evidencias del sistema. Podemos aportar las conversaciones y los prompts disponibles si el profesor los solicita. No utilizaremos IA durante la defensa.
 
 \section{Conclusiones y trabajo futuro}
-La solución implementa en código un flujo de gestión de taller con responsabilidades diferenciadas entre cuatro motores. La decisión central es mantener la integridad del inventario en PostgreSQL y complementar los datos con caché, documentos y grafo. Quedan pendientes las pruebas integrales y la evidencia real. Como mejoras: varias líneas por orden, canal OTP real, recuperación automática de proyecciones, índices y restricciones de unicidad en Neo4j y tratamiento de caídas de Redis/MongoDB.
+TallerHub cubre el flujo principal de un taller (recepción de la orden, trabajo del mecánico, consumo de material y análisis de la actividad) repartiendo responsabilidades entre cuatro bases de datos. La decisión central es que PostgreSQL conserva la integridad del inventario y de las órdenes, mientras Redis, MongoDB y Neo4j la complementan con caché y OTP, actividad flexible y sugerencias. Las pruebas sobre el sistema desplegado confirman este comportamiento en los once casos definidos.
+
+\textbf{Lecciones aprendidas.}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item Tener una sola fuente de verdad simplifica todo lo demás: si Redis o Neo4j fallan, los datos del negocio siguen intactos en SQL y el resto se puede regenerar.
+  \item Integrar pronto con Docker Compose permite probar el sistema completo en lugar de cada base por separado.
+  \item Probar los casos de error (stock insuficiente, cierre duplicado, OTP bloqueado, permisos) es tan importante como probar el camino normal.
+  \item Automatizar las pruebas en un script hace que cualquiera pueda repetirlas y que las evidencias coincidan con lo que hace el código.
+\end{itemize}
+
+\textbf{Trabajo futuro.} Varias líneas de material por orden; un canal real para el OTP (correo o SMS); recomendación colaborativa por cliente además de por avería; recuperación automática de las proyecciones a Neo4j; índices y restricciones de unicidad en el grafo; y tolerancia a caídas de Redis y MongoDB.
 
 \section{Referencias}
-Material docente: presentación inicial de TallerHub (7 de octubre de 2026), Presentación Final del Proyecto, Dr. Anier Soria Lorente, y plantilla de memoria técnica. Referencias para consulta: \url{https://docs.djangoproject.com/}, \url{https://redis.io/docs/}, \url{https://www.mongodb.com/docs/languages/python/pymongo-driver/}, \url{https://neo4j.com/docs/}, \url{https://docs.docker.com/compose/}.
+Material docente: presentación inicial de TallerHub (7 de octubre de 2026), Presentación Final del Proyecto, Dr. Anier Soria Lorente, y plantilla de memoria técnica. Referencias para consulta: \url{https://docs.djangoproject.com/}, \url{https://react.dev/}, \url{https://vite.dev/}, \url{https://redis.io/docs/}, \url{https://www.mongodb.com/docs/languages/python/pymongo-driver/}, \url{https://neo4j.com/docs/}, \url{https://docs.docker.com/compose/}.
 
 \appendix
 \section{Manual de despliegue}
-Instalar Docker Desktop con Compose v2. Descomprimir el código, abrir la raíz en terminal y copiar el archivo de entorno de ejemplo. En PowerShell utilizar Copy-Item.
+Instalar Docker Desktop con Compose v2. Clonar el repositorio, abrir la carpeta en un terminal y copiar el archivo de entorno de ejemplo (en PowerShell, con Copy-Item).
 \begin{lstlisting}
+git clone https://github.com/fernandomartinezramirez006-pixel/TallerHUB-Django.git
+cd TallerHUB-Django/TallerHub
 cp .env.example .env
 docker compose up --build -d
 docker compose ps
 docker compose exec web python manage.py demo
+docker compose exec web python manage.py poblar
 docker compose logs -f web
 \end{lstlisting}
 Abrir \url{http://localhost:8000}. Neo4j Browser: \url{http://localhost:7474}. PostgreSQL, Redis y MongoDB se acceden mediante docker compose exec. Para parar: docker compose down. No usar down -v salvo para eliminar los datos de prueba.
 \section{Datos y usuarios de prueba}
-Usuarios ficticios admin, recepcion y mecanico. Contraseña de demostración común: \texttt{TallerDemo2026!}. El OTP aparece en los logs web. Datos: Seat Ibiza, filtro de aceite, aceite 5W30, orden histórica cerrada y orden abierta. El comando demo prepara los datos; no usar en producción.
+Todos los usuarios son ficticios y comparten la contraseña de demostración \texttt{TallerDemo2026!}. El código OTP aparece en los logs de \texttt{web} y, en modo demo, en la propia pantalla de verificación.
+
+\begin{tabularx}{\textwidth}{p{2.6cm}p{3cm}X}
+\toprule Usuario & Rol & Qué puede hacer \\\midrule
+\texttt{admin} & Administración & Todo, incluido el dashboard y \texttt{/admin/} (piezas, clientes y vehículos).\\
+\texttt{recepcion} & Recepción & Crear órdenes; gestionar clientes y vehículos.\\
+\texttt{mecanico} & Mecánico & Cerrar sus órdenes asignadas y gestionar sus fichas de revisión.\\
+\texttt{lucia}, \texttt{javier}, \texttt{marta}, \texttt{pablo} & Mecánicos & Igual que \texttt{mecanico}; los crea el comando \texttt{poblar}.\\\bottomrule
+\end{tabularx}
+
+\vspace{0.6em}
+\textbf{Datos.} El comando \texttt{demo} crea un cliente con un Seat Ibiza, las piezas \emph{Filtro de aceite} y \emph{Aceite 5W30}, una orden cerrada y otra abierta. El comando opcional \texttt{poblar} añade volumen en las cuatro bases: 33 clientes, 60 vehículos, 28 piezas, unas 120 órdenes repartidas en cinco meses (las cerradas descuentan stock con la misma transacción que la web), fichas de revisión y actividad en MongoDB; al final reconstruye el grafo. No duplica datos si se vuelve a ejecutar (\texttt{-{}-forzar} añade otra tanda). Ninguno de los dos debe usarse en producción.
+
+\textbf{Acceso a cada servicio.} Aplicación: \url{http://localhost:8000}. Neo4j Browser: \url{http://localhost:7474} (usuario \texttt{neo4j}, contraseña de \texttt{.env}). PostgreSQL, Redis y MongoDB no publican puertos: se accede con \texttt{docker compose exec} (Anexo C).
+
 \section{Consultas principales y verificación}
+Todas las evidencias de la sección 10 se reproducen con dos comandos desde la carpeta \texttt{TallerHub} (PowerShell, con Docker Desktop abierto):
+\begin{lstlisting}
+powershell -ExecutionPolicy Bypass -File evidencias\evidencias.ps1
+powershell -ExecutionPolicy Bypass -File evidencias\evidencias_poblar.ps1
+\end{lstlisting}
+El primero construye y arranca el sistema, carga los datos de demostración y ejecuta los diez casos. El segundo carga datos de volumen con \texttt{poblar} y repite el dashboard, el grafo y la persistencia. Las salidas quedan en \texttt{evidencias/salidas/}. Los scripts de cada prueba están en \texttt{evidencias/scripts/} y usan las mismas funciones que la aplicación (\texttt{close\_order}, \texttt{stock\_list}, \texttt{create\_otp}, \texttt{recommend}\ldots). Algunas consultas útiles para revisarlo a mano:
 \begin{lstlisting}
 docker compose exec web python manage.py test taller
-docker compose exec redis redis-cli --scan --pattern '*stock*'
 docker compose exec redis redis-cli TTL tallerhub:1:stock
-docker compose exec mongo mongosh tallerhub --eval 'db.actividad.find().limit(5).toArray()'
-docker compose exec web python manage.py reconstruir_grafo
+docker compose exec mongo mongosh tallerhub --eval 'db.revisiones.find().limit(5).toArray()'
+docker compose exec postgres psql -U tallerhub -d tallerhub -c 'SELECT id, nombre, stock FROM taller_pieza;'
 \end{lstlisting}
-Los restantes comandos y el recorrido completo están en README.md y en el guion adjunto. Las evidencias deberán registrarse con fecha y entorno de ejecución.
+En Neo4j Browser (\url{http://localhost:7474}):
+\begin{lstlisting}
+MATCH (m:Modelo)-[r:PRESENTA]->(a:Averia)-[s:USA]->(p:Pieza) RETURN m,r,a,s,p LIMIT 25
+\end{lstlisting}
 \end{document}

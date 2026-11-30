@@ -1,0 +1,22 @@
+﻿PS TallerHub> docker compose exec -T web sh -c "python manage.py shell < evidencias/scripts/ev08_grafo.py"
+11 objects imported automatically (use -v 2 for details).
+
+Nodos en el grafo: Averia=15, Modelo=16, Pieza=24
+Relaciones USA: 89
+Orden 2: modelo="Seat Ibiza", avería="Mantenimiento"
+Piezas sugeridas (Cypher, por frecuencia):
+  Aceite 5W30                  frecuencia=17
+  Filtro de aceite             frecuencia=3
+  Filtro de aire               frecuencia=3
+
+PS TallerHub> docker compose exec -T neo4j cypher-shell -u neo4j -p ******** "MATCH (m:Modelo)-[:PRESENTA]->(a:Averia)-[r:USA]->(p:Pieza) RETURN m.nombre AS modelo, a.nombre AS averia, p.nombre AS pieza, count(r) AS usos ORDER BY usos DESC LIMIT 8"
+modelo, averia, pieza, usos
+"Citroën C4", "Mantenimiento", "Aceite 5W30", 17
+"Peugeot 208", "Mantenimiento", "Aceite 5W30", 17
+"Dacia Sandero", "Mantenimiento", "Aceite 5W30", 17
+"Volkswagen Golf", "Mantenimiento", "Aceite 5W30", 17
+"Renault Kangoo", "Mantenimiento", "Aceite 5W30", 17
+"Ford Focus", "Mantenimiento", "Aceite 5W30", 17
+"Opel Corsa", "Mantenimiento", "Aceite 5W30", 17
+"Mercedes-Benz Clase A", "Mantenimiento", "Aceite 5W30", 17
+

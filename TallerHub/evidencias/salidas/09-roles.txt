@@ -1,0 +1,12 @@
+﻿PS TallerHub> docker compose exec -T web sh -c "python manage.py shell < evidencias/scripts/ev09_roles.py"
+11 objects imported automatically (use -v 2 for details).
+
+Recepción intenta cerrar una orden:
+  recepcion  POST /orden/2/        -> HTTP 403 No puedes cerrar esta orden
+Mecánico intenta crear una orden:
+  mecanico   GET  /orden/nueva/    -> HTTP 403 Solo recepción o administración
+Mecánico intenta ver el dashboard:
+  mecanico   GET  /dashboard/      -> HTTP 403 Solo administración
+Recepción abre "nueva orden" (permitido):
+  recepcion  GET  /orden/nueva/    -> HTTP 200 
+

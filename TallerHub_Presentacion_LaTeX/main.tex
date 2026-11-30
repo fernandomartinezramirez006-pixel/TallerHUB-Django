@@ -1,178 +1,200 @@
+% ============================================================================
+% TallerHub - Presentación final
+% Ampliación de Bases de Datos - Universidad Loyola Andalucía - 2026/2027
+% Compilar con pdfLaTeX. Necesita img/logo.png junto a este fichero.
+% ============================================================================
 \documentclass[aspectratio=169,11pt]{beamer}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[spanish]{babel}
-\usepackage{lmodern,graphicx,tikz,booktabs,fontawesome5}
-\usetikzlibrary{positioning,arrows.meta,calc}
-\definecolor{Navy}{HTML}{102A43}
-\definecolor{Blue}{HTML}{2B78AE}
-\definecolor{Orange}{HTML}{F28C28}
-\definecolor{Paper}{HTML}{F3F6FA}
-\definecolor{Green}{HTML}{1B8A5A}
-\definecolor{Red}{HTML}{B85042}
-\definecolor{Purple}{HTML}{7258A0}
-\definecolor{Muted}{HTML}{52677C}
-\setbeamercolor{normal text}{fg=Navy,bg=Paper}
-\setbeamercolor{frametitle}{fg=Navy,bg=Paper}
+\usepackage{lmodern}
+\usepackage[scaled=.96]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{graphicx,tikz,booktabs,array,fontawesome5}
+\usepackage[most]{tcolorbox}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.misc}
+
+% ---------------------------------------------------------------------------
+% Paleta (inspirada en el logo de TallerHub)
+% ---------------------------------------------------------------------------
+\definecolor{Navy}{HTML}{0E1B2E}
+\definecolor{Ink}{HTML}{1C2B40}
+\definecolor{Muted}{HTML}{5B6B7F}
+\definecolor{Line}{HTML}{DCE3EC}
+\definecolor{Paper}{HTML}{F5F7FA}
+\definecolor{Amber}{HTML}{F2B705}
+\definecolor{AmberDark}{HTML}{B07F00}
+\definecolor{Blue}{HTML}{2F6FB0}
+\definecolor{Pg}{HTML}{336791}
+\definecolor{Rd}{HTML}{C8382B}
+\definecolor{Mg}{HTML}{1F8A4C}
+\definecolor{Nj}{HTML}{6A4FA3}
+\definecolor{Rc}{HTML}{0E86A8}
+\definecolor{Ok}{HTML}{1F8A4C}
+\definecolor{Warn}{HTML}{D9822B}
+
+% ---------------------------------------------------------------------------
+% Ajustes generales: más aire entre líneas y sin cortes de palabra
+% ---------------------------------------------------------------------------
+\renewcommand{\baselinestretch}{1.12}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\setlength{\parskip}{0pt}
+
+\setbeamercolor{normal text}{fg=Ink,bg=Paper}
 \setbeamercolor{structure}{fg=Blue}
 \setbeamertemplate{navigation symbols}{}
-\setbeamersize{text margin left=.65cm,text margin right=.65cm}
-\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
-\setbeamertemplate{frametitle}{\vspace{.25cm}\hspace{.02cm}\textcolor{Orange}{\rule{2.5pt}{.52cm}}\hspace{.18cm}\insertframetitle\par\vspace{.15cm}}
-\setbeamertemplate{footline}{\begin{tikzpicture}\fill[Navy] (0,0) rectangle (16,.35);\node[anchor=west,text=white,font=\tiny] at (.65,.175){TALLERHUB \quad / \quad AMPLIACIÓN DE BASES DE DATOS};\node[anchor=east,text=white,font=\tiny] at (15.35,.175){\insertframenumber\ / \inserttotalframenumber};\fill[Orange] (0,.35) rectangle ({16*\insertframenumber/max(1,\inserttotalframenumber)},.39);\end{tikzpicture}}
-\newcommand{\eyebrow}[1]{\textcolor{Blue}{\scriptsize\bfseries\MakeUppercase{#1}}}
-\newcommand{\noteLine}[1]{\par\vspace{.25cm}{\small\color{Muted}#1}}
-\newcommand{\tile}[4]{\begin{tikzpicture}\node[fill=white,rounded corners=5pt,minimum height=#2,text width=\dimexpr#1-16pt\relax,inner sep=8pt,align=left,anchor=north west] (a) {\textcolor{#3}{\large\bfseries #4}};\end{tikzpicture}}
-\newcommand{\panel}[4]{\begin{minipage}[t]{#1}\begin{beamercolorbox}[wd=\linewidth,sep=.25cm,rounded=true]{panel}\textcolor{#2}{\Large #3}\par\vspace{.15cm}#4\end{beamercolorbox}\end{minipage}}
-\setbeamercolor{panel}{fg=Navy,bg=white}
-\newcommand{\callout}[1]{\begin{beamercolorbox}[wd=\linewidth,sep=.22cm,rounded=true]{callout}\small\bfseries #1\end{beamercolorbox}}
-\setbeamercolor{callout}{fg=white,bg=Navy}
-\tikzset{flowstep/.style={rounded corners=5pt,fill=white,draw=Blue!25,minimum height=1.2cm,text width=2.65cm,align=center,font=\small},flowarrow/.style={-{Stealth[length=2.5mm]},thick,draw=Blue}}
+\setbeamersize{text margin left=.85cm,text margin right=.85cm}
+
+% Título de diapositiva: etiqueta pequeña + título + filete ámbar
+\setbeamertemplate{frametitle}{%
+  \vspace*{.38cm}%
+  {\scriptsize\bfseries\color{AmberDark}\insertframesubtitle\par}%
+  \vspace{.06cm}%
+  {\Large\bfseries\color{Navy}\insertframetitle\par}%
+  \vspace{-.02cm}%
+  {\color{Amber}\rule{1.1cm}{1.6pt}}\par
+  \vspace{-.1cm}%
+}
+
+% Pie: barra de progreso fina + texto discreto
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\paperwidth,.55);
+    \fill[Line] (0,.50) rectangle (\paperwidth,.52);
+    \fill[Amber] (0,.50) rectangle ({\paperwidth*\insertframenumber/\inserttotalframenumber},.52);
+    \node[anchor=west,text=Muted,font=\tiny] at (.85,.24) {TallerHub \enspace·\enspace Ampliación de Bases de Datos};
+    \node[anchor=east,text=Muted,font=\tiny\bfseries] at ([xshift=-.85cm]\paperwidth,.24) {\insertframenumber\ / \inserttotalframenumber};
+  \end{tikzpicture}}
+
+% ---------------------------------------------------------------------------
+% Componentes
+% ---------------------------------------------------------------------------
+% Tarjeta blanca con acento lateral: \begin{card}{color}{grupo}. Las tarjetas del mismo grupo igualan su altura.
+\newtcolorbox{card}[2]{enhanced,colback=white,colframe=Line,boxrule=.5pt,arc=2.2mm,
+  left=3.2mm,right=3.2mm,top=3mm,bottom=3mm,equal height group=#2,
+  borderline west={2.2pt}{0pt}{#1},before skip=0pt,after skip=0pt,fontupper=\small\raggedright}
+
+% Franja oscura para mensajes clave
+\newtcolorbox{callout}{enhanced,colback=Navy,colframe=Navy,arc=2.2mm,boxrule=0pt,
+  left=4mm,right=4mm,top=2.6mm,bottom=2.6mm,fontupper=\small\bfseries\color{white}\raggedright,
+  before skip=0pt,after skip=0pt}
+
+% Icono dentro de un círculo suave
+\newcommand{\badge}[2]{\tikz[baseline=-.62ex]\node[circle,fill=#1!13,text=#1,minimum size=.66cm,inner sep=0pt,font=\small]{#2};}
+% Etiqueta pequeña en mayúsculas
+\newcommand{\eyebrow}[1]{{\scriptsize\bfseries\color{Muted}\MakeUppercase{#1}}}
+% Título de tarjeta
+\newcommand{\cardtitle}[1]{{\normalsize\bfseries\color{Navy}#1}\par\vspace{.12cm}}
+% Línea de lista con icono
+\newcommand{\iconline}[3]{\makebox[.55cm][l]{\textcolor{#1}{#2}}#3\par\vspace{.2cm}}
+% Chip (etiqueta redondeada)
+\newcommand{\chip}[2]{\tikz[baseline=(c.base)]\node(c)[rounded corners=2.2mm,fill=#1,text=white,font=\scriptsize\bfseries,inner xsep=2.6mm,inner ysep=1.3mm]{#2};}
+
+\tikzset{
+  stepbox/.style={rounded corners=2mm,fill=white,draw=Line,line width=.5pt,minimum height=1.4cm,
+    text width=2.6cm,align=center,font=\small,inner sep=2mm},
+  arr/.style={-{Stealth[length=2.2mm]},line width=.8pt,draw=Muted!70},
+  num/.style={circle,fill=Amber,text=Navy,font=\scriptsize\bfseries,minimum size=.48cm,inner sep=0pt},
+  db/.style={rounded corners=2mm,text=white,minimum width=2.95cm,minimum height=1.25cm,align=center,inner sep=1.5mm},
+}
+
+% Logo con las esquinas recortadas (evita los picos blancos del PNG)
+\newcommand{\cliplogo}[1]{%
+  \begin{tikzpicture}
+    \begin{scope}
+      \clip[rounded corners=#1*0.085] (0,0) rectangle (#1,#1);
+      \node[anchor=south west,inner sep=0pt] at (-#1*0.004,-#1*0.004) {\includegraphics[width=1.008\dimexpr#1\relax]{img/logo.png}};
+    \end{scope}
+  \end{tikzpicture}}
+
 \begin{document}
+
+% ============================================================================
+% PORTADA
+% ============================================================================
 \begin{frame}[plain]
 \begin{tikzpicture}[remember picture,overlay]
-\fill[Navy] (current page.south west) rectangle (current page.north east);
-\fill[Blue!55!Navy] ([xshift=10.7cm]current page.south west) rectangle (current page.north east);
-\fill[Orange] ([xshift=.75cm,yshift=7.7cm]current page.south west) rectangle ++(.9,.10);
-\node[anchor=west,text=Orange,font=\small\bfseries] at ([xshift=.75cm,yshift=7.2cm]current page.south west){PROYECTO FINAL · 2026/27};
-\node[anchor=west,text=white,font=\fontsize{34}{38}\selectfont\bfseries] at ([xshift=.75cm,yshift=5.9cm]current page.south west){TallerHub};
-\node[anchor=west,text=white,align=left,font=\Large] at ([xshift=.75cm,yshift=4.35cm]current page.south west){Una intranet para gestionar\\talleres mecánicos};
-\node[anchor=west,text=white!75,font=\small] at ([xshift=.75cm,yshift=3.15cm]current page.south west){Producto · arquitectura · demostración};
-\node[anchor=west,text=white,font=\small,align=left] at ([xshift=.75cm,yshift=1.5cm]current page.south west){Andrés Jiménez · Fernando Martínez · Manuel Vázquez\\Universidad Loyola Andalucía · Diciembre 2026};
-\node at ([xshift=13.35cm,yshift=4.6cm]current page.south west){\includegraphics[width=4.1cm]{img/logo.png}};
+  \fill[Navy] (current page.south west) rectangle (current page.north east);
+  \fill[Ink] ([xshift=10.4cm]current page.south west) -- ([xshift=11.4cm]current page.north west) -- (current page.north east) -- (current page.south east) -- cycle;
+  \coordinate (o) at (current page.south west);
+  \fill[Amber] ([xshift=.9cm,yshift=7.55cm]o) rectangle ++(1.0,.07);
+  \node[anchor=west,text=Amber,font=\scriptsize\bfseries] at ([xshift=.9cm,yshift=7.1cm]o) {PROYECTO FINAL \enspace·\enspace AMPLIACIÓN DE BASES DE DATOS};
+  \node[anchor=west,text=white,font=\fontsize{38}{42}\selectfont\bfseries] at ([xshift=.85cm,yshift=5.95cm]o) {TallerHub};
+  \node[anchor=north west,text=white!82,font=\large,align=left,text width=8.6cm] at ([xshift=.9cm,yshift=5.05cm]o) {Intranet de gestión para talleres mecánicos};
+  \node[anchor=west] at ([xshift=.9cm,yshift=3.85cm]o) {%
+    \chip{Rc}{React}\hspace{1.2mm}\chip{Blue!80!black}{Django}\hspace{1.2mm}\chip{Pg}{PostgreSQL}\hspace{1.2mm}\chip{Rd}{Redis}\hspace{1.2mm}\chip{Mg}{MongoDB}\hspace{1.2mm}\chip{Nj}{Neo4j}};
+  \node[anchor=south west,text=white,font=\small,align=left] at ([xshift=.9cm,yshift=1.55cm]o) {Andrés Jiménez \enspace·\enspace Fernando Martínez \enspace·\enspace Manuel Vázquez};
+  \node[anchor=south west,text=white!62,font=\scriptsize,align=left] at ([xshift=.9cm,yshift=.95cm]o) {Universidad Loyola Andalucía \enspace·\enspace Diciembre de 2026};
+  \node at ([xshift=13.25cm,yshift=4.5cm]o) {\cliplogo{3.9cm}};
 \end{tikzpicture}
 \end{frame}
-\begin{frame}{01 / El taller, en un solo lugar}
-\eyebrow{Problema y solución}\par\vspace{.4cm}
-\panel{.31\linewidth}{Orange}{\faBoxes}{\textbf{Inventario}\par\small De Excel y papel a un stock centralizado con alertas.}\hfill
-\panel{.31\linewidth}{Blue}{\faCar}{\textbf{Historial}\par\small De información dispersa a órdenes asociadas a cada vehículo.}\hfill
-\panel{.31\linewidth}{Green}{\faTools}{\textbf{Trazabilidad}\par\small De consumos sin control a piezas y horas por mecánico.}
-\vspace{.6cm}\callout{Recepción crea órdenes; el mecánico registra el trabajo; administración consulta las métricas.}
+
+% ============================================================================
+\newcommand{\tile}[4]{\begin{minipage}[t]{.31\linewidth}\begin{card}{#1}{tiles}\centering\vspace{.15cm}{\color{#1}\Huge #2}\par\vspace{.35cm}{\Large\bfseries #3}\par\vspace{.22cm}{\normalsize #4}\par\vspace{.2cm}\end{card}\end{minipage}}
+\newcommand{\bigstat}[3]{\begin{minipage}[t]{.31\linewidth}\centering{\color{#1}\fontsize{34}{38}\selectfont\bfseries #2}\par\vspace{.15cm}{\large #3}\end{minipage}}
+\begin{frame}{Un taller, una sola aplicación}\framesubtitle{01 · EL PROBLEMA}
+\tile{Blue}{\faBoxes}{Inventario}{Controlamos las piezas}\hfill\tile{Ok}{\faCar}{Vehículos}{Consultamos su historial}\hfill\tile{AmberDark}{\faTools}{Reparaciones}{Registramos piezas y horas}
+\vspace{.45cm}\begin{callout}\centering Del papel y Excel a un único lugar.\end{callout}
 \end{frame}
-\begin{frame}{02 / De la propuesta al código}
-\begin{columns}[T]\column{.48\textwidth}
-\eyebrow{Núcleo desarrollado}\par\medskip
-\textcolor{Green}{\faCheckCircle}\quad Acceso por roles y OTP\par\medskip
-\textcolor{Green}{\faCheckCircle}\quad Clientes, vehículos y órdenes\par\medskip
-\textcolor{Green}{\faCheckCircle}\quad Stock, consumo y horas\par\medskip
-\textcolor{Green}{\faCheckCircle}\quad Revisiones, métricas y sugerencias
-\column{.48\textwidth}\eyebrow{Decisiones de alcance}\par\medskip
-\textbf{Una línea de material por orden.}\par\smallskip\small Descuento al cierre en vez de reserva temporal en Redis.\par\medskip
-\textbf{Sin pagos ni app móvil.}\par\smallskip\small Recomendación histórica, sin aprendizaje automático.
-\end{columns}
-\vfill\noteLine{La implementación está preparada para validación integral; todavía no hay evidencias de ejecución.}
+\begin{frame}{Qué hemos construido}\framesubtitle{02 · ALCANCE}
+\begin{columns}[T,onlytextwidth]\column{.48\textwidth}\begin{card}{Ok}{scope}\cardtitle{Nuestra aplicación}\Large Acceso seguro\par Órdenes e inventario\par Revisiones y estadísticas\par Recomendación de piezas\end{card}\column{.48\textwidth}\begin{card}{Amber}{scope}\cardtitle{Cambios del proyecto}\large Añadimos una interfaz React.\par\medskip Una pieza por orden.\par\medskip Código de acceso simulado.\end{card}\end{columns}
 \end{frame}
-\begin{frame}{03 / Cuatro motores, una fuente de verdad}
-\centering
-\begin{tikzpicture}[>=Stealth]
-\node[fill=Navy,text=white,rounded corners=5pt,minimum width=4.4cm,minimum height=.9cm,font=\bfseries] (web) at (0,2.1){\faDesktop\quad Django};
-\node[font=\scriptsize,text=Muted] at (0,3.0){Navegador / formularios / lógica de negocio};
-\foreach \x/\name/\desc/\col in {-5.35/PostgreSQL/Negocio y stock/Blue,-1.78/Redis/Caché y OTP/Red,1.78/MongoDB/Eventos y fichas/Green,5.35/Neo4j/Sugerencias/Purple}{
-\node[rounded corners=5pt,fill=\col,text=white,minimum width=3.15cm,minimum height=1.25cm,align=center] (db) at (\x,-.2){\bfseries \name\\[-1pt]\scriptsize \desc};
-\draw[flowarrow] (web.south) -- (0,1.15) -| (db.north);}
-\draw[dashed,Muted!65,rounded corners=6pt] (-7.1,-1.35) rectangle (7.1,2.8);
-\node[anchor=west,text=Muted,font=\scriptsize] at (-6.9,-1.12){Docker Compose · red interna};
-\end{tikzpicture}
-\vspace{.25cm}\callout{PostgreSQL conserva los datos transaccionales; los demás motores los complementan.}
+\begin{frame}{Cómo funciona TallerHub}\framesubtitle{03 · ARQUITECTURA}
+\centering\begin{tikzpicture}
+\node[db,fill=Rc] (ui) at (0,3.45) {React\\Interfaz};
+\node[db,fill=Navy] (dj) at (0,1.9) {Django\\Coordina todo};
+\draw[arr] (ui)--(dj);
+\foreach \x/\c/\n/\t in {-5.1/Pg/PostgreSQL/Datos del taller,-1.7/Rd/Redis/Acceso y rapidez,1.7/Mg/MongoDB/Actividad y fichas,5.1/Nj/Neo4j/Recomendaciones}{\node[db,fill=\c] (b\n) at (\x,0) {\n\\{\scriptsize\t}};\draw[arr] (dj.south)--(0,1.0)-|(b\n.north);}
+\end{tikzpicture}\vspace{.2cm}
+\begin{callout}\centering PostgreSQL guarda los datos principales.\end{callout}
 \end{frame}
-\begin{frame}{04 / PostgreSQL: cerrar una orden sin perder integridad}
-\eyebrow{Una transacción atómica}\par\vspace{.4cm}
-\begin{center}\begin{tikzpicture}[node distance=.45cm]
-\node[flowstep] (a){\textcolor{Blue}{\faLock}\\Bloquear orden y pieza};
-\node[flowstep,right=of a] (b){Validar stock y estado};
-\node[flowstep,right=of b] (c){Descontar y registrar consumo};
-\node[flowstep,right=of c] (d){Guardar horas y cerrar};
-\draw[flowarrow](a)--(b);\draw[flowarrow](b)--(c);\draw[flowarrow](c)--(d);
-\end{tikzpicture}\end{center}
-\vspace{.25cm}
-\begin{columns}[T]\column{.48\textwidth}\textbf{Si hay stock}\par\small Se confirman todos los cambios juntos.\column{.48\textwidth}\textbf{Si no hay stock}\par\small Se rechaza la operación sin modificar datos.\end{columns}
-\vfill\callout{transaction.atomic + select\_for\_update: el stock real no depende de Redis.}
+\begin{frame}{PostgreSQL: cerramos una reparación}\framesubtitle{04 · DATOS PRINCIPALES}
+\centering\begin{tikzpicture}[node distance=.55cm]
+\node[stepbox] (a) {\Large\faClipboardList\\Orden abierta};\node[stepbox,right=of a] (b) {\Large\faSearch\\Comprobar stock};\node[stepbox,right=of b] (c) {\Large\faBoxes\\Restar piezas};\node[stepbox,right=of c] (d) {\Large\faCheck\\Cerrar orden};\draw[arr](a)--(b);\draw[arr](b)--(c);\draw[arr](c)--(d);
+\end{tikzpicture}\vspace{.55cm}
+\begin{columns}[T,onlytextwidth]\column{.48\textwidth}\begin{card}{Ok}{sql}\cardtitle{Si hay piezas}Guardamos todos los cambios.\end{card}\column{.48\textwidth}\begin{card}{Rd}{sql}\cardtitle{Si no hay piezas}No cambiamos nada.\end{card}\end{columns}
 \end{frame}
-\begin{frame}{05 / Redis: datos rápidos y temporales}
-\begin{columns}[T]\column{.49\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,sep=.3cm,rounded=true]{panel}
-\eyebrow{Caché del inventario}\par\textcolor{Blue}{\fontsize{33}{38}\selectfont\bfseries 60}\enspace segundos\par\medskip
-\small MISS: leer SQL y guardar.\par HIT: devolver el dato de Redis.\par Invalidar al cambiar el stock.
-\end{beamercolorbox}
-\column{.49\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,sep=.3cm,rounded=true]{panel}
-\eyebrow{Código OTP}\par\textcolor{Red}{\fontsize{33}{38}\selectfont\bfseries 120}\enspace segundos\par\medskip
-\small Tres intentos; un único uso.\par HMAC del código y validación atómica.\par Entrega simulada mediante logs.
-\end{beamercolorbox}\end{columns}
-\vspace{.4cm}\noteLine{En la demo: consultar inventario dos veces y mostrar TTL e invalidación con redis-cli.}
+\begin{frame}{Redis: rapidez y acceso seguro}\framesubtitle{05 · DATOS TEMPORALES}
+\begin{columns}[T,onlytextwidth]\column{.48\textwidth}\begin{card}{Rd}{red}\centering{\color{Rd}\LARGE\faBolt}\par\medskip{\Huge\bfseries 60 s}\par\medskip\Large Inventario\par\normalsize Sin copia: MISS\par Con copia: HIT\par Si cambia el stock, borramos la copia.\end{card}\column{.48\textwidth}\begin{card}{Blue}{red}\centering{\color{Blue}\LARGE\faKey}\par\medskip{\Huge\bfseries 120 s}\par\medskip\Large Código de acceso\par\normalsize Caduca automáticamente.\par Tres intentos. Un solo uso.\end{card}\end{columns}
 \end{frame}
-\begin{frame}{06 / MongoDB: actividad y fichas flexibles}
-\begin{columns}[T]\column{.48\textwidth}
-\eyebrow{Colecciones}\par\medskip
-\begin{beamercolorbox}[wd=\linewidth,sep=.3cm,rounded=true]{panel}\textbf{actividad}\par\small Usuario, acción, fecha, detalle variable.\par\medskip\textbf{revisiones}\par\small Orden, autor, nota, estado.\end{beamercolorbox}
-\column{.48\textwidth}\eyebrow{CRUD con PyMongo}\par\medskip
-\begin{tikzpicture}[every node/.style={rounded corners=3pt,minimum height=.7cm,minimum width=2.8cm,font=\small\bfseries}]
-\node[fill=Green!12,text=Green] at (0,0){Crear};\node[fill=Blue!12,text=Blue] at (3.05,0){Consultar};\node[fill=Blue!12,text=Blue] at (0,-.95){Actualizar};\node[fill=Red!12,text=Red] at (3.05,-.95){Borrar};
-\end{tikzpicture}\par\medskip
-\small Dashboard: agrupar eventos por acción y contar documentos.
-\end{columns}
-\vfill\callout{Las horas y el consumo se calculan en SQL; MongoDB aporta actividad y revisiones.}
+\begin{frame}{MongoDB: actividad y revisiones}\framesubtitle{06 · DOCUMENTOS}
+\tile{Mg}{\faHistory}{Actividad}{Guardamos lo que ocurre}\hfill\tile{Blue}{\faClipboardList}{Revisiones}{Creamos, consultamos, editamos y borramos}\hfill\tile{AmberDark}{\faChartBar}{Estadísticas}{Contamos las acciones del taller}
 \end{frame}
-\begin{frame}{07 / Neo4j: recomendaciones que se pueden explicar}
-\centering\vspace{.25cm}
-\begin{tikzpicture}[node distance=1.6cm,every node/.style={font=\small},>=Stealth]
-\node[fill=Blue,text=white,rounded corners=5pt,inner sep=10pt,align=center](a){Modelo\\\bfseries Seat Ibiza};
-\node[fill=Navy,text=white,rounded corners=5pt,inner sep=10pt,align=center,right=of a](b){Avería\\\bfseries Mantenimiento};
-\node[fill=Green,text=white,rounded corners=5pt,inner sep=10pt,align=center,right=of b](c){Pieza\\\bfseries Filtro de aceite};
-\draw[flowarrow](a)--node[above,font=\tiny]{PRESENTA}(b);\draw[flowarrow](b)--node[above,font=\tiny]{USA}(c);
-\end{tikzpicture}
-\vspace{.45cm}\par\raggedright\textbf{¿Por qué se recomienda una pieza?}\par\small Porque aparece en consumos históricos asociados a esa avería. Cypher ordena por frecuencia de registros, no por unidades.
-\vfill\callout{Si falla el grafo, PostgreSQL conserva el consumo y permite reconstruirlo.}
+\begin{frame}{Neo4j: sugerimos piezas}\framesubtitle{07 · RELACIONES}
+\centering\begin{tikzpicture}[node distance=1.1cm]
+\node[circle,fill=Pg!15,draw=Pg,minimum size=2.65cm,align=center] (a) {\Large\faCar\\Seat Ibiza};
+\node[circle,fill=Amber!22,draw=AmberDark,minimum size=2.65cm,align=center,right=of a] (b) {\Large\faTools\\Mantenimiento};
+\node[circle,fill=Mg!15,draw=Mg,minimum size=2.65cm,align=center,right=of b] (c) {\Large\faBoxes\\Filtro de aceite};
+\draw[arr](a)--(b);\draw[arr](b)--(c);
+\end{tikzpicture}\vspace{.5cm}
+\begin{callout}\centering Recomendamos las piezas más utilizadas en reparaciones similares.\end{callout}
 \end{frame}
-\begin{frame}{08 / Docker: cinco servicios coordinados}
-\begin{columns}[T]\column{.56\textwidth}
-\begin{tikzpicture}[every node/.style={font=\small,rounded corners=4pt}]
-\draw[dashed,Blue,rounded corners=5pt] (-.2,-2.8) rectangle (7.2,1.0);
-\node[fill=Navy,text=white,minimum width=5cm,minimum height=.7cm] at (3.5,.4){web / Django};
-\foreach \x/\y/\t/\c in {1.65/-.7/postgres/Blue,5.35/-.7/redis/Red,1.65/-1.8/mongo/Green,5.35/-1.8/neo4j/Purple}{\node[fill=\c,text=white,minimum width=3cm,minimum height=.6cm] at (\x,\y){\t};\node[font=\tiny,text=Muted] at (\x,\y-.4){volumen persistente};}
-\node[font=\tiny,text=Muted] at (3.5,-2.6){Red interna · nombres de servicio};
-\end{tikzpicture}
-\column{.40\textwidth}\eyebrow{Reproducibilidad}\par\medskip
-\small\textbf{1.} Copiar .env.example\par\medskip\textbf{2.} Levantar Compose\par\medskip\textbf{3.} Cargar datos de ejemplo\par\medskip\textbf{4.} Abrir localhost:8000
-\end{columns}
-\vfill\callout{\texttt{docker compose up --build -d}}
+\begin{frame}{Así se ve nuestro taller}\framesubtitle{08 · INTERFAZ REACT}
+\begin{columns}[T,onlytextwidth]\column{.49\textwidth}\centering\textbf{Panel principal}\par\medskip\includegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{img/web-panel.png}\column{.49\textwidth}\centering\textbf{Estadísticas}\par\medskip\includegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{img/web-dashboard.png}\end{columns}
+\vspace{.2cm}\centering\small Capturas reales de nuestra aplicación.
 \end{frame}
-\begin{frame}{09 / Demostración: una reparación de principio a fin}
-\eyebrow{Recorrido preparado para ejecutar en directo}\par\vspace{.35cm}
-\begin{tikzpicture}[node distance=.25cm]
-\node[flowstep,text width=2.30cm] (a){\textcolor{Red}{\faKey}\\Acceso OTP};
-\node[flowstep,text width=2.30cm,right=of a] (b){\textcolor{Red}{\faBoxes}\\Inventario HIT/MISS};
-\node[flowstep,text width=2.30cm,right=of b] (c){\textcolor{Blue}{\faTools}\\Cerrar orden};
-\node[flowstep,text width=2.30cm,right=of c] (d){\textcolor{Purple}{\faProjectDiagram}\\Ver sugerencias};
-\node[flowstep,text width=2.30cm,right=of d] (e){\textcolor{Green}{\faChartBar}\\Dashboard};
-\draw[flowarrow](a)--(b);\draw[flowarrow](b)--(c);\draw[flowarrow](c)--(d);\draw[flowarrow](d)--(e);
-\end{tikzpicture}
-\vspace{.45cm}\small Mostrar el efecto de cada acción en Redis, SQL, MongoDB y Neo4j. Comprobar también un cierre con stock insuficiente.
-\vfill\noteLine{Plan B: capturas reales del recorrido, una vez ejecutado y ensayado.}
+\begin{frame}{Todo funciona con Docker}\framesubtitle{09 · DESPLIEGUE}
+\centering\begin{tikzpicture}\node[db,fill=Navy,minimum width=6cm] at (0,2.1) {\Large Aplicación TallerHub};\foreach \x/\c/\n in {-5.1/Pg/PostgreSQL,-1.7/Rd/Redis,1.7/Mg/MongoDB,5.1/Nj/Neo4j}{\node[db,fill=\c] at (\x,0) {\n};\draw[arr] (0,1.45)--(0,1.05)-|(\x,.65);}\end{tikzpicture}
+\vspace{.35cm}\begin{callout}\centering Cinco servicios. Un solo arranque. Datos conservados.\end{callout}
 \end{frame}
-\begin{frame}{10 / Qué hemos comprobado y qué falta}
-\begin{columns}[T]\column{.48\textwidth}\eyebrow{Comprobación estática}\par\medskip
-\textcolor{Green}{\faCheckCircle}\quad Sintaxis Python\par\medskip\textcolor{Green}{\faCheckCircle}\quad Estructura YAML\par\medskip\textcolor{Blue}{\faFileCode}\quad Tres pruebas SQL escritas\par\medskip\small Cierre válido, stock insuficiente y cierre duplicado.
-\column{.48\textwidth}\eyebrow{Validación pendiente}\par\medskip
-\textcolor{Orange}{\faClock}\quad Arranque desde cero\par\medskip\textcolor{Orange}{\faClock}\quad Ejecución de pruebas\par\medskip\textcolor{Orange}{\faClock}\quad TTL, CRUD, Cypher y métricas\par\medskip\textcolor{Orange}{\faClock}\quad Capturas y tiempos reales
-\end{columns}
-\vfill\callout{No se presentan resultados de ejecución que aún no se han obtenido.}
+\begin{frame}{Vamos a verlo en directo}\framesubtitle{10 · DEMOSTRACIÓN}
+\centering\begin{tikzpicture}[node distance=.25cm]
+\node[stepbox,text width=2.08cm] (a) {\Large\faKey\\Entrar};\node[stepbox,text width=2.08cm,right=of a] (b) {\Large\faBoxes\\Ver stock};\node[stepbox,text width=2.08cm,right=of b] (c) {\Large\faTools\\Cerrar orden};\node[stepbox,text width=2.08cm,right=of c] (d) {\Large\faProjectDiagram\\Ver sugerencias};\node[stepbox,text width=2.08cm,right=of d] (e) {\Large\faChartBar\\Ver actividad};\draw[arr](a)--(b);\draw[arr](b)--(c);\draw[arr](c)--(d);\draw[arr](d)--(e);
+\end{tikzpicture}\vspace{.4cm}\begin{callout}\centering Una reparación conecta las cuatro bases de datos.\end{callout}
 \end{frame}
-\begin{frame}{11 / Tres responsabilidades, un proyecto}
-\eyebrow{Reparto propuesto según la presentación inicial}\par\vspace{.4cm}
-\panel{.31\linewidth}{Blue}{\faCode}{\textbf{Andrés}\par\small Django y PostgreSQL\par\medskip Modelos, transacciones y memoria.}\hfill
-\panel{.31\linewidth}{Green}{\faDatabase}{\textbf{Fernando}\par\small Redis, MongoDB y Neo4j\par\medskip Adaptadores y consultas.}\hfill
-\panel{.31\linewidth}{Orange}{\faCogs}{\textbf{Manuel}\par\small Docker e integración\par\medskip Datos de prueba y demo.}
-\vfill\noteLine{Confirmar aportaciones reales, revisar el trabajo de los compañeros y ensayar la defensa completa.}
+\begin{frame}{Nuestras pruebas}\framesubtitle{11 · RESULTADOS}
+\bigstat{Ok}{11/11}{Casos superados}\hfill\bigstat{Blue}{3/3}{Pruebas automáticas}\hfill\bigstat{AmberDark}{5/5}{Servicios activos}
+\vspace{.55cm}\begin{columns}[T,onlytextwidth]\column{.49\textwidth}\begin{card}{Rd}{results}\cardtitle{Consulta sin caché} {\Large 12,295 ms}\par\medskip\textcolor{Rd}{\rule{.9\linewidth}{6pt}}\end{card}\column{.49\textwidth}\begin{card}{Ok}{results}\cardtitle{Consulta con caché} {\Large 0,348 ms}\par\medskip\textcolor{Ok}{\rule{.0255\linewidth}{6pt}}\end{card}\end{columns}\vspace{.18cm}\centering\scriptsize Medición puntual y resultados aportados en la documentación original.
+\end{frame}
+\begin{frame}{Tres personas, un proyecto}\framesubtitle{12 · EQUIPO}
+\tile{Blue}{\faCode}{Andrés}{Django y PostgreSQL}\hfill\tile{Mg}{\faDatabase}{Fernando}{Redis, MongoDB y Neo4j}\hfill\tile{AmberDark}{\faCogs}{Manuel}{Docker, integración y demo}
+\vspace{.4cm}\begin{callout}\centering Compartimos la preparación de la defensa.\end{callout}
+\end{frame}
+\begin{frame}{Qué hemos aprendido}\framesubtitle{13 · PLAN Y DIFICULTADES}
+\begin{columns}[T,onlytextwidth]\column{.48\textwidth}\begin{card}{Blue}{learn}\cardtitle{Nuestro recorrido}\large Octubre: propuesta.\par\medskip Noviembre: desarrollo.\par\medskip Última semana: React y pruebas.\end{card}\column{.48\textwidth}\begin{card}{Amber}{learn}\cardtitle{Lo más difícil}\large Mantener el stock correcto.\par\medskip Conectar las bases.\par\medskip Probar todo junto.\end{card}\end{columns}\vspace{.35cm}\begin{callout}\centering Aprendimos a integrar y comprobar el sistema completo.\end{callout}
 \end{frame}
 \begin{frame}[plain]
-\begin{tikzpicture}[remember picture,overlay]
-\fill[Navy] (current page.south west) rectangle (current page.north east);
-\node[anchor=west,text=Orange,font=\small\bfseries] at ([xshift=1cm,yshift=7.1cm]current page.south west){CONCLUSIÓN};
-\node[anchor=west,text=white,font=\fontsize{26}{31}\selectfont\bfseries,align=left] at ([xshift=1cm,yshift=5.35cm]current page.south west){Un sistema sencillo.\\Cuatro bases,\\un mismo propósito.};
-\node[anchor=west,text=white!80,font=\large,align=left] at ([xshift=1cm,yshift=2.65cm]current page.south west){Integridad en SQL · rapidez en Redis\\actividad en MongoDB · relaciones en Neo4j};
-\node[anchor=west,text=Orange,font=\Large\bfseries] at ([xshift=1cm,yshift=1.35cm]current page.south west){¿Preguntas?};
-\node at ([xshift=13.2cm,yshift=4.7cm]current page.south west){\includegraphics[width=3.7cm]{img/logo.png}};
-\end{tikzpicture}
+\begin{tikzpicture}[remember picture,overlay]\fill[Navy](current page.south west) rectangle(current page.north east);\node[anchor=west,text=Amber,font=\large\bfseries] at ([xshift=1cm,yshift=7cm]current page.south west) {TALLERHUB};\node[anchor=west,text=white,font=\fontsize{25}{30}\selectfont\bfseries,align=left] at ([xshift=1cm,yshift=5cm]current page.south west) {Cuatro bases de datos.\\Un taller conectado.};\node[anchor=west,text=white!80,font=\large,align=left] at ([xshift=1cm,yshift=2.6cm]current page.south west) {Próximo paso: varias piezas por orden\\y códigos de acceso por correo o SMS.};\node[anchor=west,text=Amber,font=\Large\bfseries] at ([xshift=1cm,yshift=1cm]current page.south west) {Gracias. ¿Preguntas?};\node at ([xshift=12.8cm,yshift=4.5cm]current page.south west) {\cliplogo{3.4cm}};\end{tikzpicture}
 \end{frame}
 \end{document}

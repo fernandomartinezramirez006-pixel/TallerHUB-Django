@@ -1,0 +1,30 @@
+﻿PS TallerHub> docker compose exec -T web sh -c "python manage.py shell < evidencias/scripts/ev07_dashboard.py"
+11 objects imported automatically (use -v 2 for details).
+
+Actividad por acción (MongoDB, $group):
+  consultar_stock    229
+  consultar_orden    154
+  crear_orden        120
+  login              97
+  cerrar_orden       88
+  Total documentos   688
+Unidades consumidas por mecánico (SQL):
+  lucia              46
+  mecanico           42
+  marta              30
+  javier             23
+  pablo              20
+Horas por mecánico, órdenes cerradas (SQL):
+  lucia              40.50
+  mecanico           36.50
+  javier             22.25
+  marta              18.00
+  pablo              16.75
+
+PS TallerHub> docker compose exec -T mongo mongosh tallerhub --quiet --eval "db.actividad.aggregate([{$group:{_id:'$accion',total:{$sum:1}}},{$sort:{total:-1}}]).forEach(d=>print(d._id.padEnd(18),d.total))"
+consultar_stock    229
+consultar_orden    154
+crear_orden        120
+login              97
+cerrar_orden       88
+

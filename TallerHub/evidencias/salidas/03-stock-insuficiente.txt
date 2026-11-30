@@ -1,0 +1,12 @@
+﻿PS TallerHub> docker compose exec -T web sh -c "python manage.py shell < evidencias/scripts/ev03_stock_insuficiente.py"
+11 objects imported automatically (use -v 2 for details).
+
+Orden 2 (1234ABC · Seat Ibiza) abierta=True
+Pieza "Filtro de aceite": stock=12
+Intento de cierre con cantidad=17 ...
+RESULTADO: rechazado -> ValueError("Stock insuficiente")
+Stock antes/después: 12 / 12
+Consumos antes/después: 1 / 1
+Orden cerrada después: False
+COMPROBACIÓN: OK, sin cambios
+

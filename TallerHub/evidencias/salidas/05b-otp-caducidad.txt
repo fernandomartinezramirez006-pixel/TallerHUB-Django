@@ -1,0 +1,11 @@
+﻿PS TallerHub> docker compose exec -T web python manage.py shell < evidencias\scripts\ev05b_otp_caducidad.py
+11 objects imported automatically (use -v 2 for details).
+
+Código generado para "mecanico" (clave otp:2); TTL inicial = 120 s
+  t =  30 s -> TTL =  90 s, ¿existe la clave? True
+  t =  60 s -> TTL =  60 s, ¿existe la clave? True
+  t =  90 s -> TTL =  30 s, ¿existe la clave? True
+  t = 115 s -> TTL =   5 s, ¿existe la clave? True
+  t = 122 s -> TTL = -2 (-2 = la clave ya no existe)
+Verificar el código correcto tras la caducidad -> False   (rechazado: caducado)
+

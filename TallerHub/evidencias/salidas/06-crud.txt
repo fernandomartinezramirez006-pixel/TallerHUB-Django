@@ -1,0 +1,9 @@
+﻿PS TallerHub> docker compose exec -T web sh -c "python manage.py shell < evidencias/scripts/ev06_crud.py"
+11 objects imported automatically (use -v 2 for details).
+
+CREATE  insert_one -> _id=6b0d9e2836478a56780622cf
+READ    find       -> {'orden_id': 1, 'autor_id': 2, 'nota': 'Evidencia CRUD: revisar pastillas de freno', 'estado': 'pendiente'}
+UPDATE  update_one -> modificados=1; estado=revisado
+DELETE por otro usuario (filtro incluye autor) -> borrados=0
+DELETE por el autor -> borrados=1; ¿sigue existiendo? False
+

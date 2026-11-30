@@ -1,0 +1,82 @@
+﻿PS TallerHub> docker compose exec -T web sh -c "python manage.py shell < evidencias/scripts/ev10_conteo.py"
+11 objects imported automatically (use -v 2 for details).
+
+PostgreSQL: clientes=34 vehiculos=60 piezas=28 ordenes=122 consumos=89
+MongoDB   : actividad=688 revisiones=45
+Neo4j     : nodos=55 relaciones=158
+Redis     : claves=4
+
+PS TallerHub> docker compose down
+ Container tallerhub-web-1 Stopping 
+ Container tallerhub-web-1 Stopped 
+ Container tallerhub-web-1 Removing 
+ Container tallerhub-web-1 Removed 
+ Container tallerhub-mongo-1 Stopping 
+ Container tallerhub-postgres-1 Stopping 
+ Container tallerhub-redis-1 Stopping 
+ Container tallerhub-neo4j-1 Stopping 
+ Container tallerhub-redis-1 Stopped 
+ Container tallerhub-redis-1 Removing 
+ Container tallerhub-mongo-1 Stopped 
+ Container tallerhub-mongo-1 Removing 
+ Container tallerhub-redis-1 Removed 
+ Container tallerhub-postgres-1 Stopped 
+ Container tallerhub-postgres-1 Removing 
+ Container tallerhub-mongo-1 Removed 
+ Container tallerhub-postgres-1 Removed 
+ Container tallerhub-neo4j-1 Stopped 
+ Container tallerhub-neo4j-1 Removing 
+ Container tallerhub-neo4j-1 Removed 
+ Network tallerhub_default Removing 
+ Network tallerhub_default Removed 
+
+PS TallerHub> docker compose up -d --wait
+ Network tallerhub_default Creating 
+ Network tallerhub_default Created 
+ Container tallerhub-mongo-1 Creating 
+ Container tallerhub-postgres-1 Creating 
+ Container tallerhub-redis-1 Creating 
+ Container tallerhub-neo4j-1 Creating 
+ Container tallerhub-neo4j-1 Created 
+ Container tallerhub-mongo-1 Created 
+ Container tallerhub-postgres-1 Created 
+ Container tallerhub-redis-1 Created 
+ Container tallerhub-web-1 Creating 
+ Container tallerhub-web-1 Created 
+ Container tallerhub-postgres-1 Starting 
+ Container tallerhub-redis-1 Starting 
+ Container tallerhub-neo4j-1 Starting 
+ Container tallerhub-mongo-1 Starting 
+ Container tallerhub-redis-1 Started 
+ Container tallerhub-redis-1 Waiting 
+ Container tallerhub-postgres-1 Started 
+ Container tallerhub-postgres-1 Waiting 
+ Container tallerhub-neo4j-1 Started 
+ Container tallerhub-neo4j-1 Waiting 
+ Container tallerhub-mongo-1 Started 
+ Container tallerhub-mongo-1 Waiting 
+ Container tallerhub-redis-1 Healthy 
+ Container tallerhub-postgres-1 Healthy 
+ Container tallerhub-neo4j-1 Healthy 
+ Container tallerhub-mongo-1 Healthy 
+ Container tallerhub-web-1 Starting 
+ Container tallerhub-web-1 Started 
+ Container tallerhub-postgres-1 Waiting 
+ Container tallerhub-redis-1 Waiting 
+ Container tallerhub-mongo-1 Waiting 
+ Container tallerhub-neo4j-1 Waiting 
+ Container tallerhub-web-1 Waiting 
+ Container tallerhub-mongo-1 Healthy 
+ Container tallerhub-web-1 Healthy 
+ Container tallerhub-postgres-1 Healthy 
+ Container tallerhub-neo4j-1 Healthy 
+ Container tallerhub-redis-1 Healthy 
+
+PS TallerHub> docker compose exec -T web sh -c "python manage.py shell < evidencias/scripts/ev10_conteo.py"
+11 objects imported automatically (use -v 2 for details).
+
+PostgreSQL: clientes=34 vehiculos=60 piezas=28 ordenes=122 consumos=89
+MongoDB   : actividad=688 revisiones=45
+Neo4j     : nodos=55 relaciones=158
+Redis     : claves=4
+

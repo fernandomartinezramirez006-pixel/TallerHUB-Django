@@ -1,0 +1,4 @@
+﻿PS TallerHub> docker compose exec -T web python manage.py demo
+Grafo reconstruido
+Usuarios y datos de demostración disponibles
+

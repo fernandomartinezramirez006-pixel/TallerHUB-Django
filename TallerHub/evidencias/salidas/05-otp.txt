@@ -1,0 +1,15 @@
+﻿PS TallerHub> docker compose exec -T web sh -c "python manage.py shell < evidencias/scripts/ev05_otp.py"
+11 objects imported automatically (use -v 2 for details).
+
+Código generado para "recepcion" (clave otp:3)
+  Contenido en Redis : {'digest': 'ef9415543d4dae272a1908fc3e0857d892bfc730e2d0e85318d366d1f771422a', 'attempts': '0'}   <- solo el HMAC, no el código
+  TTL                : 120 s
+  Intento 1 con código erróneo -> False
+  Intento 2 con código erróneo -> False
+  Intento 3 con código erróneo -> False
+  Código correcto tras 3 fallos   -> False   (bloqueado)
+  ¿Existe la clave? False
+Nuevo código generado
+  Primer uso del código correcto  -> True
+  Segundo uso del mismo código    -> False   (no reutilizable)
+

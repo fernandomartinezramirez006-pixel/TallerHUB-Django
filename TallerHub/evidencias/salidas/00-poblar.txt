@@ -1,0 +1,6 @@
+﻿PS TallerHub> docker compose exec -T web python manage.py poblar
+Grafo reconstruido
+Usuarios y datos de demostración disponibles
+Grafo reconstruido
+Listo: 33 clientes, 60 vehículos, 28 piezas (6 con stock bajo), 122 órdenes (33 abiertas, 88 cerradas ahora, 7 sin stock), 45 fichas y 600 eventos.
+
